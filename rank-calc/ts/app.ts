@@ -594,6 +594,14 @@ createApp({
         }),
       );
       allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
+
+      if (currentExpInput.value !== "") {
+        currentExpInput.value = formatNumber(currentExpInput.value);
+      }
+      if (targetExpInput.value !== "") {
+        targetExpInput.value = formatNumber(targetExpInput.value);
+      }
+
       updateStepInfo();
     };
 
