@@ -296,24 +296,24 @@ createApp({
         maxExp.value = maxRankExp;
       }
 
-      if (currentExpInput.value !== "") {
+      if (currentRank.value !== "") {
+        const r = getEffectiveRank(currentRank.value);
+        currentExpInput.value = formatNumber(Logic.calculateExpFromRank1(r));
+      } else if (currentExpInput.value !== "") {
         const exp = getEffectiveExp(currentExpInput.value);
         let calculatedRank = Logic.calculateRankFromExp(exp);
         if (calculatedRank > maxRank) calculatedRank = maxRank;
         currentRank.value = calculatedRank.toString();
-      } else if (currentRank.value !== "") {
-        const r = getEffectiveRank(currentRank.value);
-        currentExpInput.value = formatNumber(Logic.calculateExpFromRank1(r));
       }
 
-      if (targetExpInput.value !== "") {
+      if (targetRank.value !== "") {
+        const r = getEffectiveRank(targetRank.value);
+        targetExpInput.value = formatNumber(Logic.calculateExpFromRank1(r));
+      } else if (targetExpInput.value !== "") {
         const exp = getEffectiveExp(targetExpInput.value);
         let calculatedRank = Logic.calculateRankFromExp(exp);
         if (calculatedRank > maxRank) calculatedRank = maxRank;
         targetRank.value = calculatedRank.toString();
-      } else if (targetRank.value !== "") {
-        const r = getEffectiveRank(targetRank.value);
-        targetExpInput.value = formatNumber(Logic.calculateExpFromRank1(r));
       }
     };
 
