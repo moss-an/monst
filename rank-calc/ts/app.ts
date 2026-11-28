@@ -70,7 +70,6 @@ createApp({
 
     const defaultStepTableText = ref<string>("");
     const allRankSteps = ref<RankStepRow[]>([]);
-    const initialDefaultParsedSteps = ref<RankStepRow[]>([]);
     const tableVersion = ref<number>(0);
     const mobileRankStepList = ref<HTMLElement | null>(null);
 
@@ -118,9 +117,6 @@ createApp({
         );
 
         allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
-        initialDefaultParsedSteps.value = JSON.parse(
-          JSON.stringify(loadedSteps),
-        );
 
         isLoaded.value = true;
         updateStepInfo();
@@ -174,27 +170,6 @@ createApp({
       return result;
     });
 
-    const hasUserEditedSteps = computed<boolean>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      const initialCount = Logic.getInitialCsvStepCount();
-      if (steps.length !== initialCount) return true;
-
-      for (let i = 0; i < initialCount; i++) {
-        const curr = steps[i];
-        const orig = initialDefaultParsedSteps.value[i];
-        if (!orig) return true;
-        if (
-          curr.minRank !== orig.minRank ||
-          curr.maxRank !== orig.maxRank ||
-          curr.expPerRank !== orig.expPerRank
-        ) {
-          return true;
-        }
-      }
-      return false;
-    });
-
     const lastRowPattern = computed<LastRowPattern>(() => {
       tableVersion.value;
       const steps = allRankSteps.value;
@@ -223,69 +198,6 @@ createApp({
 
     const isAddRowBlocked = computed<boolean>(() => {
       return lastRowPattern.value !== "normal";
-    });
-
-    const lastRowMinRank = computed<number | "">(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length === 0) return "";
-      return steps[steps.length - 1].minRank;
-    });
-
-    const lastRowMaxRankFormatted = computed<string>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length === 0) return "";
-      const maxVal = steps[steps.length - 1].maxRank;
-      if (
-        maxVal === "" ||
-        maxVal === null ||
-        maxVal === undefined ||
-        isNaN(Number(maxVal))
-      ) {
-        return "";
-      }
-      return formatPlainNumber(maxVal);
-    });
-
-    const lastRowExpFormatted = computed<string>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length === 0) return "0";
-      const expVal = steps[steps.length - 1].expPerRank;
-      if (
-        expVal === "" ||
-        expVal === null ||
-        expVal === undefined ||
-        isNaN(Number(expVal))
-      ) {
-        if (steps.length >= 2) {
-          const prevExp = steps[steps.length - 2].expPerRank;
-          return prevExp !== "" && prevExp !== null && !isNaN(Number(prevExp))
-            ? Number(prevExp).toLocaleString()
-            : "0";
-        }
-        return "0";
-      }
-      return Number(expVal).toLocaleString();
-    });
-
-    const prevRowExpFormatted = computed<string>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length >= 2) {
-        const prevExp = steps[steps.length - 2].expPerRank;
-        if (prevExp !== "" && prevExp !== null && !isNaN(Number(prevExp))) {
-          return Number(prevExp).toLocaleString();
-        }
-      }
-      if (steps.length >= 1) {
-        const currExp = steps[steps.length - 1].expPerRank;
-        if (currExp !== "" && currExp !== null && !isNaN(Number(currExp))) {
-          return Number(currExp).toLocaleString();
-        }
-      }
-      return "0";
     });
 
     const fallbackEffectiveExp = computed<number>(() => {
@@ -1202,13 +1114,8 @@ createApp({
       lastStepExp,
       lastStepMinRank,
       visibleRankSteps,
-      hasUserEditedSteps,
       lastRowPattern,
       isAddRowBlocked,
-      lastRowMinRank,
-      lastRowMaxRankFormatted,
-      lastRowExpFormatted,
-      prevRowExpFormatted,
       fallbackEffectiveExp,
       fallbackStartRank,
       updateRankSteps,
