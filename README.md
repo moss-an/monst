@@ -2,7 +2,7 @@
 
 モンスターストライク（モンスト）関連の各種ツールを管理するリポジトリです。
 
-GitHub Pages上で公開されている、マルチページ構成のWebアプリケーションです。
+GitHub Pages 上で公開されている、マルチページ構成のWebアプリケーションです。
 
 ## 免責事項
 
@@ -36,9 +36,9 @@ monst/
 └── package.json                    # 依存関係とスクリプト定義
 ```
 
-## Docker環境での開発・確認方法
+## Docker 環境での開発・確認方法
 
-Docker環境で、コンテナを使った確認やビルドを行うことができます。
+Docker 環境で、コンテナを使った確認やビルドを行うことができます。
 
 1. 開発サーバーを起動します。
 
@@ -114,7 +114,7 @@ docker compose -f docker-compose.font-subset.yml up --build
 
   モジュールは `src/head-config.ts` に文字列で書かず、ここから `import` して Vite にバンドルさせます。
 
-## Viteのマルチページ自動検出
+## Vite のマルチページ自動検出
 
 `vite.config.mts` では `fast-glob` を使用して、リポジトリ内のすべての `index.html`（ルート直下および各サブディレクトリ内）を自動的に検出し、ビルドのエントリーポイント（`rollupOptions.input`）として登録する設定になっています。
 
