@@ -70,7 +70,6 @@ createApp({
 
     const defaultStepTableText = ref<string>("");
     const allRankSteps = ref<RankStepRow[]>([]);
-    const initialDefaultParsedSteps = ref<RankStepRow[]>([]);
     const tableVersion = ref<number>(0);
     const mobileRankStepList = ref<HTMLElement | null>(null);
 
@@ -118,9 +117,6 @@ createApp({
         );
 
         allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
-        initialDefaultParsedSteps.value = JSON.parse(
-          JSON.stringify(loadedSteps),
-        );
 
         isLoaded.value = true;
         updateStepInfo();
@@ -174,27 +170,6 @@ createApp({
       return result;
     });
 
-    const hasUserEditedSteps = computed<boolean>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      const initialCount = Logic.getInitialCsvStepCount();
-      if (steps.length !== initialCount) return true;
-
-      for (let i = 0; i < initialCount; i++) {
-        const curr = steps[i];
-        const orig = initialDefaultParsedSteps.value[i];
-        if (!orig) return true;
-        if (
-          curr.minRank !== orig.minRank ||
-          curr.maxRank !== orig.maxRank ||
-          curr.expPerRank !== orig.expPerRank
-        ) {
-          return true;
-        }
-      }
-      return false;
-    });
-
     const lastRowPattern = computed<LastRowPattern>(() => {
       tableVersion.value;
       const steps = allRankSteps.value;
@@ -225,67 +200,75 @@ createApp({
       return lastRowPattern.value !== "normal";
     });
 
-    const lastRowMinRank = computed<number | "">(() => {
+    const fallbackEffectiveExp = computed<number>(() => {
       tableVersion.value;
       const steps = allRankSteps.value;
-      if (steps.length === 0) return "";
-      return steps[steps.length - 1].minRank;
+      if (steps.length === 0) return lastStepExp.value;
+
+      let prevExp = 0;
+      let lastValidExp = 0;
+
+      for (const row of steps) {
+        const raw =
+          row.expPerRank === "" ||
+          row.expPerRank === null ||
+          row.expPerRank === undefined ||
+          isNaN(Number(row.expPerRank))
+            ? null
+            : parseInt(String(row.expPerRank), 10);
+
+        const effective = raw === null || raw <= 0 ? prevExp : raw;
+        if (raw !== null && raw > 0) {
+          prevExp = raw;
+        }
+        lastValidExp = effective;
+      }
+
+      return lastValidExp;
     });
 
-    const lastRowMaxRankFormatted = computed<string>(() => {
+    const fallbackStartRank = computed<number>(() => {
       tableVersion.value;
       const steps = allRankSteps.value;
-      if (steps.length === 0) return "";
-      const maxVal = steps[steps.length - 1].maxRank;
-      if (
-        maxVal === "" ||
-        maxVal === null ||
-        maxVal === undefined ||
-        isNaN(Number(maxVal))
+      if (steps.length === 0) return lastStepMinRank.value;
+
+      let prevExp = 0;
+      const resolved = steps.map((row) => {
+        const raw =
+          row.expPerRank === "" ||
+          row.expPerRank === null ||
+          row.expPerRank === undefined ||
+          isNaN(Number(row.expPerRank))
+            ? null
+            : parseInt(String(row.expPerRank), 10);
+
+        const effectiveExp = raw === null || raw <= 0 ? prevExp : raw;
+        if (raw !== null && raw > 0) {
+          prevExp = raw;
+        }
+
+        const minRank =
+          row.minRank !== "" &&
+          row.minRank !== null &&
+          row.minRank !== undefined &&
+          !isNaN(Number(row.minRank))
+            ? parseInt(String(row.minRank), 10)
+            : null;
+
+        return { minRank, effectiveExp };
+      });
+
+      const targetExp = resolved[resolved.length - 1].effectiveExp;
+
+      let startIdx = resolved.length - 1;
+      while (
+        startIdx > 0 &&
+        resolved[startIdx - 1].effectiveExp === targetExp
       ) {
-        return "";
+        startIdx--;
       }
-      return formatPlainNumber(maxVal);
-    });
 
-    const lastRowExpFormatted = computed<string>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length === 0) return "0";
-      const expVal = steps[steps.length - 1].expPerRank;
-      if (
-        expVal === "" ||
-        expVal === null ||
-        expVal === undefined ||
-        isNaN(Number(expVal))
-      ) {
-        if (steps.length >= 2) {
-          const prevExp = steps[steps.length - 2].expPerRank;
-          return prevExp !== "" && prevExp !== null && !isNaN(Number(prevExp))
-            ? Number(prevExp).toLocaleString()
-            : "0";
-        }
-        return "0";
-      }
-      return Number(expVal).toLocaleString();
-    });
-
-    const prevRowExpFormatted = computed<string>(() => {
-      tableVersion.value;
-      const steps = allRankSteps.value;
-      if (steps.length >= 2) {
-        const prevExp = steps[steps.length - 2].expPerRank;
-        if (prevExp !== "" && prevExp !== null && !isNaN(Number(prevExp))) {
-          return Number(prevExp).toLocaleString();
-        }
-      }
-      if (steps.length >= 1) {
-        const currExp = steps[steps.length - 1].expPerRank;
-        if (currExp !== "" && currExp !== null && !isNaN(Number(currExp))) {
-          return Number(currExp).toLocaleString();
-        }
-      }
-      return "0";
+      return resolved[startIdx].minRank ?? CONSTANTS.DEFAULT_THRESHOLD_RANK;
     });
 
     const getEffectiveRank = (
@@ -543,7 +526,7 @@ createApp({
         return;
       }
 
-      let newMinRank: number | "" = "";
+      let newMinRank: number | "" = CONSTANTS.DEFAULT_THRESHOLD_RANK;
       if (allRankSteps.value.length > 0) {
         const lastRow = allRankSteps.value[allRankSteps.value.length - 1];
         if (
@@ -555,6 +538,8 @@ createApp({
             parseInt(String(lastRow.maxRank), 10) + 1,
             maxRank,
           );
+        } else {
+          newMinRank = "";
         }
       }
 
@@ -592,26 +577,24 @@ createApp({
     };
 
     const resetRankSteps = (): void => {
-      if (defaultStepTableText.value) {
-        Logic.initRankStepTableFromCSV(defaultStepTableText.value);
-        const loadedSteps: RankStepRow[] = Logic.getFullRankStepTable().map(
-          (item) => ({
-            minRank: item.minRank,
-            maxRank: item.maxRank === null ? "" : item.maxRank,
-            expPerRank: item.expPerRank === 0 ? "" : item.expPerRank,
-            inputMaxRankDisplay:
-              item.maxRank !== null && item.maxRank !== undefined
-                ? formatPlainNumber(item.maxRank)
-                : "",
-            inputExpDisplay:
-              item.expPerRank !== null && item.expPerRank !== undefined
-                ? formatNumber(item.expPerRank)
-                : "",
-          }),
-        );
-        allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
-        updateStepInfo();
-      }
+      Logic.initRankStepTableFromCSV(defaultStepTableText.value);
+      const loadedSteps: RankStepRow[] = Logic.getFullRankStepTable().map(
+        (item) => ({
+          minRank: item.minRank,
+          maxRank: item.maxRank === null ? "" : item.maxRank,
+          expPerRank: item.expPerRank === 0 ? "" : item.expPerRank,
+          inputMaxRankDisplay:
+            item.maxRank !== null && item.maxRank !== undefined
+              ? formatPlainNumber(item.maxRank)
+              : "",
+          inputExpDisplay:
+            item.expPerRank !== null && item.expPerRank !== undefined
+              ? formatNumber(item.expPerRank)
+              : "",
+        }),
+      );
+      allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
+      updateStepInfo();
     };
 
     const parseNaturalRank = (val: string): string => {
@@ -1131,13 +1114,10 @@ createApp({
       lastStepExp,
       lastStepMinRank,
       visibleRankSteps,
-      hasUserEditedSteps,
       lastRowPattern,
       isAddRowBlocked,
-      lastRowMinRank,
-      lastRowMaxRankFormatted,
-      lastRowExpFormatted,
-      prevRowExpFormatted,
+      fallbackEffectiveExp,
+      fallbackStartRank,
       updateRankSteps,
       handleStepMaxRankFocus,
       handleStepMaxRankInput,
