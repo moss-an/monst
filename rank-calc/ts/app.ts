@@ -526,7 +526,7 @@ createApp({
         return;
       }
 
-      let newMinRank: number | "" = "";
+      let newMinRank: number | "" = CONSTANTS.DEFAULT_THRESHOLD_RANK;
       if (allRankSteps.value.length > 0) {
         const lastRow = allRankSteps.value[allRankSteps.value.length - 1];
         if (
@@ -538,6 +538,8 @@ createApp({
             parseInt(String(lastRow.maxRank), 10) + 1,
             maxRank,
           );
+        } else {
+          newMinRank = "";
         }
       }
 
