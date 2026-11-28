@@ -288,6 +288,77 @@ createApp({
       return "0";
     });
 
+    const fallbackEffectiveExp = computed<number>(() => {
+      tableVersion.value;
+      const steps = allRankSteps.value;
+      if (steps.length === 0) return lastStepExp.value;
+
+      let prevExp = 0;
+      let lastValidExp = 0;
+
+      for (const row of steps) {
+        const raw =
+          row.expPerRank === "" ||
+          row.expPerRank === null ||
+          row.expPerRank === undefined ||
+          isNaN(Number(row.expPerRank))
+            ? null
+            : parseInt(String(row.expPerRank), 10);
+
+        const effective = raw === null || raw <= 0 ? prevExp : raw;
+        if (raw !== null && raw > 0) {
+          prevExp = raw;
+        }
+        lastValidExp = effective;
+      }
+
+      return lastValidExp;
+    });
+
+    const fallbackStartRank = computed<number>(() => {
+      tableVersion.value;
+      const steps = allRankSteps.value;
+      if (steps.length === 0) return lastStepMinRank.value;
+
+      let prevExp = 0;
+      const resolved = steps.map((row) => {
+        const raw =
+          row.expPerRank === "" ||
+          row.expPerRank === null ||
+          row.expPerRank === undefined ||
+          isNaN(Number(row.expPerRank))
+            ? null
+            : parseInt(String(row.expPerRank), 10);
+
+        const effectiveExp = raw === null || raw <= 0 ? prevExp : raw;
+        if (raw !== null && raw > 0) {
+          prevExp = raw;
+        }
+
+        const minRank =
+          row.minRank !== "" &&
+          row.minRank !== null &&
+          row.minRank !== undefined &&
+          !isNaN(Number(row.minRank))
+            ? parseInt(String(row.minRank), 10)
+            : null;
+
+        return { minRank, effectiveExp };
+      });
+
+      const targetExp = resolved[resolved.length - 1].effectiveExp;
+
+      let startIdx = resolved.length - 1;
+      while (
+        startIdx > 0 &&
+        resolved[startIdx - 1].effectiveExp === targetExp
+      ) {
+        startIdx--;
+      }
+
+      return resolved[startIdx].minRank ?? CONSTANTS.DEFAULT_THRESHOLD_RANK;
+    });
+
     const getEffectiveRank = (
       val: string | number | null | undefined,
     ): number => {
@@ -1138,6 +1209,8 @@ createApp({
       lastRowMaxRankFormatted,
       lastRowExpFormatted,
       prevRowExpFormatted,
+      fallbackEffectiveExp,
+      fallbackStartRank,
       updateRankSteps,
       handleStepMaxRankFocus,
       handleStepMaxRankInput,
