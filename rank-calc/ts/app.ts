@@ -577,26 +577,24 @@ createApp({
     };
 
     const resetRankSteps = (): void => {
-      if (defaultStepTableText.value) {
-        Logic.initRankStepTableFromCSV(defaultStepTableText.value);
-        const loadedSteps: RankStepRow[] = Logic.getFullRankStepTable().map(
-          (item) => ({
-            minRank: item.minRank,
-            maxRank: item.maxRank === null ? "" : item.maxRank,
-            expPerRank: item.expPerRank === 0 ? "" : item.expPerRank,
-            inputMaxRankDisplay:
-              item.maxRank !== null && item.maxRank !== undefined
-                ? formatPlainNumber(item.maxRank)
-                : "",
-            inputExpDisplay:
-              item.expPerRank !== null && item.expPerRank !== undefined
-                ? formatNumber(item.expPerRank)
-                : "",
-          }),
-        );
-        allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
-        updateStepInfo();
-      }
+      Logic.initRankStepTableFromCSV(defaultStepTableText.value);
+      const loadedSteps: RankStepRow[] = Logic.getFullRankStepTable().map(
+        (item) => ({
+          minRank: item.minRank,
+          maxRank: item.maxRank === null ? "" : item.maxRank,
+          expPerRank: item.expPerRank === 0 ? "" : item.expPerRank,
+          inputMaxRankDisplay:
+            item.maxRank !== null && item.maxRank !== undefined
+              ? formatPlainNumber(item.maxRank)
+              : "",
+          inputExpDisplay:
+            item.expPerRank !== null && item.expPerRank !== undefined
+              ? formatNumber(item.expPerRank)
+              : "",
+        }),
+      );
+      allRankSteps.value = JSON.parse(JSON.stringify(loadedSteps));
+      updateStepInfo();
     };
 
     const parseNaturalRank = (val: string): string => {

@@ -63,7 +63,11 @@ export function initRankTableFromCSV(csvText: string): void {
  * 999以降の区間定義CSVを初期化
  */
 export function initRankStepTableFromCSV(csvText: string): void {
-  if (!csvText) return;
+  if (!csvText || csvText.trim() === "") {
+    rankStepTable = [];
+    initialCsvStepCount = 0;
+    return;
+  }
   const lines = csvText.trim().split("\n");
   let prevExp = 0;
 
@@ -276,6 +280,17 @@ export function calculateRankFromExp(exp: number): number {
   }
 
   return CONSTANTS.MAX_RANK;
+}
+
+/**
+ * 現在のランクから目標ランクに到達するまでに必要な「累計経験値」を算出
+ */
+export function calculateRequiredTotalExpByRank(
+  currentRank: number,
+  targetRank: number,
+): number {
+  if (targetRank <= currentRank) return 0;
+  return calculateExpFromRank1(targetRank) - calculateExpFromRank1(currentRank);
 }
 
 /**
