@@ -279,17 +279,6 @@ export function calculateRankFromExp(exp: number): number {
 }
 
 /**
- * 現在のランクから目標ランクに到達するまでに必要な「累計経験値」を算出
- */
-export function calculateRequiredTotalExpByRank(
-  currentRank: number,
-  targetRank: number,
-): number {
-  if (targetRank <= currentRank) return 0;
-  return calculateExpFromRank1(targetRank) - calculateExpFromRank1(currentRank);
-}
-
-/**
  * 現在の累計経験値と目標の累計経験値の差分を算出
  */
 export function calculateRequiredTotalExpByValue(
