@@ -2,7 +2,7 @@
 
 モンスターストライク（モンスト）関連の各種ツールを管理するリポジトリです。
 
-GitHub Pages 上で公開されている、マルチページ構成のWebアプリケーションです。
+Cloudflare Pages 上で公開されている、マルチページ構成のWebアプリケーションです。
 
 ## 免責事項
 
@@ -122,11 +122,13 @@ docker compose -f docker-compose.font-subset.yml up --build
 
 ## CI/CD
 
-このリポジトリでは、`.github/workflows/deploy.yml` を用いた GitHub Actions による自動デプロイが設定されています。
+本番環境へのビルドおよびデプロイは **Cloudflare Pages** 側で自動実行されます。
 
-`main` ブランチへ変更がマージされると、自動的にビルドと GitHub Pages へのデプロイが実行されます。
+`main` ブランチ（およびプレビュー対象ブランチ）へ変更が push / マージされると、Cloudflare Pages が自動でビルドを行い公開・プレビューを更新します。
 
-ビルド成果物（`dist/` 内のファイル群）は `.gitignore` で除外されており、リポジトリに手動で push する必要はありません。ローカルや Docker での確認は、あくまで手元でのテスト用として行います。
+`.github/workflows/deploy.yml` は GitHub Pages におけるデプロイ用であり、Cloudflare Pages への移行に伴い無効化しています。
+
+ビルド成果物（`dist/` 内のファイル群）は `.gitignore` で除外されており、リポジトリに手動で push する必要はありません。ローカルや Docker でのビルド・起動は、あくまで手元での確認・テスト用として行います。
 
 ## ライセンス
 

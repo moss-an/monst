@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
-on:
-  push:
-    branches: ["main"]
+# NOTE: ホスティングを Cloudflare Pages に移行したため、GitHub Actions での自動デプロイを停止中
+#
+# on:
+#   push:
+#     branches: ["main"]
 
 permissions:
   contents: read
