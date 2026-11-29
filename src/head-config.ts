@@ -21,8 +21,8 @@ export interface PageSeoConfig {
 
 export const siteConfig: SiteConfig = {
   siteName: "モンスト 便利ツール集",
-  siteUrl: "https://moss-an.github.io/monst/",
-  defaultOgImage: "https://moss-an.github.io/monst/ogp.png",
+  siteUrl: "https://monst.moss-an.workers.dev/",
+  defaultOgImage: "https://monst.moss-an.workers.dev/ogp.png",
   twitterCard: "summary_large_image",
   // SEO基本タグ（title, description, og:*, twitter:card）以外の全ページ共通 <head> 要素
   // ページ階層に応じて ./ または ../ に自動置換したい箇所には {prefix} を使えます
