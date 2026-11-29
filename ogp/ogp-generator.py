@@ -10,7 +10,7 @@ W, H = 1200, 630
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 if not os.path.exists(FONT_BOLD):
     FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"
-FONT_REGGAE = "/app/public/fonts/reggae-one-v20-japanese_latin-regular.woff2"
+FONT_REGGAE = "/app/font-subset/fonts/reggae-one-v20-japanese_latin-regular.woff2"
 
 # ダークグラデーション背景
 base = Image.new("RGBA", (W, H), "#090d16")
