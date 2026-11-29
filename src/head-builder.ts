@@ -44,7 +44,7 @@ function applyPrefix(tag: string, prefix: string): string {
 }
 
 function buildWebSiteJsonLd(): string {
-  // NOTE: 検索エンジンのサイト名判定仕様上、urlにはサブディレクトリではなくドメイン直下を指定
+  // NOTE: 検索エンジンのサイト名判定仕様上、urlにはドメイン直下を指定
   const domainUrl = new URL("/", siteConfig.siteUrl).toString();
   const jsonLd = {
     "@context": "https://schema.org",
