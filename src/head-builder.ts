@@ -73,6 +73,7 @@ function buildHeadTags(pageKey: string): string {
     `    <meta name="description" content="${escapeAttr(page.description)}" />`,
     `    <meta property="og:title" content="${escapeAttr(page.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(page.description)}" />`,
+    `    <meta property="og:site_name" content="${escapeAttr(siteConfig.siteName)}" />`,
     `    <meta property="og:image" content="${escapeAttr(ogImage)}" />`,
     `    <meta property="og:url" content="${escapeAttr(ogUrl)}" />`,
     `    <meta name="twitter:card" content="${escapeAttr(siteConfig.twitterCard)}" />`,
