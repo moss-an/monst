@@ -10,7 +10,7 @@ W, H = 1200, 630
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 if not os.path.exists(FONT_BOLD):
     FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"
-FONT_REGGAE = "/app/public/fonts/reggae-one-v20-japanese_latin-regular.woff2"
+FONT_REGGAE = "/app/font-subset/fonts/reggae-one-v20-japanese_latin-regular.woff2"
 
 # ダークグラデーション背景
 base = Image.new("RGBA", (W, H), "#090d16")
@@ -70,7 +70,7 @@ cx, cy, r = 225, 315, 125
 draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill="#181717", outline="#475569", width=4)
 
 # favicon.svgからキャラクターのパスデータを読み込んで描画用SVGを構築
-favicon_path = "../favicon.svg"
+favicon_path = "../public/favicon.svg"
 if os.path.exists(favicon_path):
     with open(favicon_path, "r", encoding="utf-8") as f:
         svg_content = f.read()

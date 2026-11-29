@@ -29,7 +29,8 @@ export const siteConfig: SiteConfig = {
   commonHeadTags: [
     '<meta charset="UTF-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-    '<link rel="icon" href="/favicon.ico" />',
+    '<link rel="icon" type="image/svg+xml" href="{prefix}favicon.svg" />',
+    '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
     '<link rel="apple-touch-icon" sizes="180x180" href="{prefix}apple-touch-icon.png" />',
   ],
 };

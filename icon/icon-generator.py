@@ -129,7 +129,7 @@ def build_apple_touch_icon_png(master_512: Image.Image, size: int = 180) -> byte
 
 
 def main() -> None:
-    favicon_svg_path = "../favicon.svg"
+    favicon_svg_path = "../public/favicon.svg"
     out_dir = "../public"
     os.makedirs(out_dir, exist_ok=True)
 
