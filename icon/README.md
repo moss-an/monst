@@ -5,10 +5,14 @@
 - `favicon.ico`: 検索エンジンでの検索結果で表示されるアイコンです。
 - `apple-touch-icon.png`: iOS Safari のお気に入りやホーム画面追加時に表示されるアイコンです。
 
-`favicon.ico` は基本的にドメイン単位で1つのアイコンのため、別途 `user.github.io` リポジトリ（ドメイン直下）側に `favicon.ico` をコピー配置する前提です。検索エンジンにはそれを読み込ませるように `src/head-config.ts` で静的に指定しています。
-
-アイコン画像を編集したい場合は、本ディレクトリのファイルを編集してください。
-
 ```bash
 docker compose -f docker-compose.icon.yml up --build
 ```
+
+## GitHub Pages によるサブディレクトリ運用時の注意
+
+検索エンジンの仕様上、`favicon.ico` は基本的にドメイン単位で1つのみ扱われます。
+
+GitHub Pages 構成では、ドメイン全体の代表アイコンとして認識させる目的で、別途 `user.github.io` リポジトリ（ドメイン直下）側に `favicon.ico` をコピー配置する前提としています。
+
+カスタムドメイン等でドメイン直下運用に移行する場合は、この別リポジトリへのコピー配置は不要になります。
