@@ -1,5 +1,5 @@
 # 開発環境用 Dockerfile
-FROM node:20-alpine
+FROM node:24-slim
 
 WORKDIR /app
 
