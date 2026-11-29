@@ -603,6 +603,10 @@ createApp({
       }
 
       updateStepInfo();
+
+      nextTick(() => {
+        scrollStepContainersToBottom();
+      });
     };
 
     const parseNaturalRank = (val: string): string => {
