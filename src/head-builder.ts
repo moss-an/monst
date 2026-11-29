@@ -44,11 +44,13 @@ function applyPrefix(tag: string, prefix: string): string {
 }
 
 function buildWebSiteJsonLd(): string {
+  // NOTE: 検索エンジンのサイト名判定仕様上、urlにはサブディレクトリではなくドメイン直下を指定
+  const domainUrl = new URL("/", siteConfig.siteUrl).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.siteName,
-    url: siteConfig.siteUrl,
+    url: domainUrl,
   };
   const safeJson = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
   return `    <script type="application/ld+json">${safeJson}</script>`;
