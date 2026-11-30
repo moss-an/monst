@@ -236,7 +236,7 @@ export async function exportRankResultImage(
     },
     {
       label: "区間テーブル終端",
-      value: `ランク ${data.fallbackStartRank.toString()} 以降 ${data.fallbackEffectiveExp.toLocaleString()} Exp/rank`,
+      value: `ランク ${data.fallbackStartRank.toString()} 以降 ${data.fallbackEffectiveExp.toLocaleString()} Exp/ランク`,
     },
     { label: "リザルト倍率", value: `約${data.baseMultiplier.toFixed(2)}倍` },
     { label: "トータル倍率", value: `約${data.totalMultiplier.toFixed(2)}倍` },
@@ -448,7 +448,6 @@ export async function exportRankResultImage(
 
     const cardsStartY = panelY + 40;
     scheduleCards.forEach((sc, idx) => {
-      const scX = panelX + 14 + idx * (scheduleCardWidth + scheduleCardGap);
       const effectiveCardW = (scheduleInnerWidth - 28 - scheduleCardGap) / 2;
       const actualX = panelX + 14 + idx * (effectiveCardW + scheduleCardGap);
 
@@ -513,7 +512,7 @@ export async function exportRankResultImage(
       ctx.font = `bold 12px ${fontFamily}`;
       ctx.textAlign = "left";
       ctx.fillText(
-        "⚠️ 警告: 1日の必要周回時間が24時間を超えています。",
+        `⚠️ ${CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_TITLE}`,
         panelX + 26,
         warnY + 11,
       );
@@ -521,7 +520,7 @@ export async function exportRankResultImage(
       ctx.fillStyle = "rgba(252, 165, 165, 0.9)";
       ctx.font = `500 11.5px ${fontFamily}`;
       ctx.fillText(
-        "現実的に不可能なスケジュールです。期間を長めに設定するなど、再調整してください。",
+        CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_BODY,
         panelX + 26,
         warnY + 30,
       );

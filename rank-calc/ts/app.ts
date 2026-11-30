@@ -39,6 +39,10 @@ createApp({
     const maxCustomDecDigits = CONSTANTS.MAX_CUSTOM_DEC_DIGITS;
     const maxBaseExp = CONSTANTS.MAX_BASE_EXP;
     const maxClearSec = CONSTANTS.MAX_CLEAR_SEC;
+    const warningDailyTimeExceededTitle =
+      CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_TITLE;
+    const warningDailyTimeExceededBody =
+      CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_BODY;
 
     const wakuwakuOptions = CONSTANTS.WAKUWAKU_OPTIONS;
     const spotOptions = CONSTANTS.SPOT_OPTIONS;
@@ -1191,6 +1195,8 @@ createApp({
       maxCustomDecDigits,
       maxBaseExp,
       maxClearSec,
+      warningDailyTimeExceededTitle,
+      warningDailyTimeExceededBody,
       wakuwakuOptions,
       spotOptions,
       eventOptions,
