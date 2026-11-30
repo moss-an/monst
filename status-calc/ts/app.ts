@@ -212,6 +212,10 @@ createApp({
       let cleaned = target.value.replace(/[^0-9]/g, "");
       const maxDigits = String(maxUseCountValue).length + 1;
       if (cleaned.length > maxDigits) cleaned = cleaned.slice(0, maxDigits);
+      if (cleaned.length > 1) {
+        cleaned = cleaned.replace(/^0+/, "");
+        if (cleaned === "") cleaned = "0";
+      }
       if (cleaned !== "") {
         const num = parseInt(cleaned, 10);
         if (num > maxUseCountValue) cleaned = String(maxUseCountValue);
