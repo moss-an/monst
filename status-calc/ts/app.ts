@@ -29,6 +29,8 @@ createApp({
     const maxAtkInputValue = CONSTANTS.MAX_ATK_INPUT_VALUE;
     const maxSpdInputValue = CONSTANTS.MAX_SPD_INPUT_VALUE;
     const maxSpdDecDigits = CONSTANTS.MAX_SPD_DEC_DIGITS;
+    const minUseCountValue = CONSTANTS.MIN_USE_COUNT_VALUE;
+    const maxUseCountValue = CONSTANTS.MAX_USE_COUNT_VALUE;
     const imageExportFixedLimit = CONSTANTS.IMAGE_EXPORT_FIXED_LIMIT;
 
     const baseHpInput = ref<string>(CONSTANTS.DEFAULT_BASE_HP_STR);
@@ -208,10 +210,11 @@ createApp({
     const handleUseCountInput = (e: Event): void => {
       const target = e.target as HTMLInputElement;
       let cleaned = target.value.replace(/[^0-9]/g, "");
-      if (cleaned.length > 4) cleaned = cleaned.slice(0, 4);
+      const maxDigits = String(maxUseCountValue).length + 1;
+      if (cleaned.length > maxDigits) cleaned = cleaned.slice(0, maxDigits);
       if (cleaned !== "") {
         const num = parseInt(cleaned, 10);
-        if (num > 1000) cleaned = "1000";
+        if (num > maxUseCountValue) cleaned = String(maxUseCountValue);
       }
       target.value = cleaned;
       useCountInput.value = cleaned;
@@ -534,7 +537,7 @@ createApp({
         });
       } catch (err) {
         console.error("画像出力エラー:", err);
-        imageExportError.value = "画像の生成・保存に失敗しました。";
+        imageExportError.value = CONSTANTS.ERROR_MSG_IMAGE_EXPORT_FAILED;
       } finally {
         isExportingImage.value = false;
       }
@@ -550,6 +553,8 @@ createApp({
       maxHpInputValue,
       maxAtkInputValue,
       maxSpdInputValue,
+      minUseCountValue,
+      maxUseCountValue,
       imageExportFixedLimit,
       baseHpInput,
       baseAtkInput,

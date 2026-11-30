@@ -14,6 +14,9 @@ export const DEFAULT_PAGE_SIZE = 5;
 export const MAX_SEARCH_RESULTS_LIMIT = 3000; // 検索結果の最大許容数
 
 export const IMAGE_EXPORT_FIXED_LIMIT = 10; // 画像出力の固定表示件数上限
+export const IMAGE_EXPORT_MIME_TYPE = "image/png"; // 画像出力のMIMEタイプ
+export const IMAGE_EXPORT_SHARE_TITLE = "わくわくの実 ステータス計算結果"; // 画像共有時のタイトル
+export const BLOB_URL_REVOKE_DELAY_MS = 60_000; // Object URL 解放までの遅延時間（ミリ秒）
 
 export const CALC_LOADING_DELAY_MS = 50; // ロード遅延時間（ミリ秒）
 
@@ -22,6 +25,8 @@ export const MAX_HP_INPUT_VALUE = 9999999; // HP（基礎・下限・上限）�
 export const MAX_ATK_INPUT_VALUE = 9999999; // 攻撃力（基礎・下限・上限）の入力上限
 export const MAX_SPD_INPUT_VALUE = 9999; // スピード（基礎・下限・上限）の入力上限
 export const MAX_SPD_DEC_DIGITS = 2; // スピードの小数部桁数上限
+export const MIN_USE_COUNT_VALUE = 0; // 使用回数の入力下限
+export const MAX_USE_COUNT_VALUE = 1000; // 使用回数の入力上限
 
 // デフォルト入力値
 export const DEFAULT_BASE_HP_STR = "";
@@ -57,6 +62,7 @@ export const ERROR_MSG_SPD_MAX_LOWER =
   "スピード上限値 ≧ 基礎スピード に設定してください";
 export const ERROR_MSG_SPD_MIN_MAX =
   "スピード下限値 ≦ スピード上限値 に設定してください";
+export const ERROR_MSG_IMAGE_EXPORT_FAILED = "画像の生成・保存に失敗しました。";
 
 // ヒントメッセージ定義
 export const HINT_MSG_HP_ONLY =

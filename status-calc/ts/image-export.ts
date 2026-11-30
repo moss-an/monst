@@ -191,7 +191,7 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
       } else {
         reject(new Error("Failed to convert canvas to PNG Blob"));
       }
-    }, "image/png");
+    }, CONSTANTS.IMAGE_EXPORT_MIME_TYPE);
   });
 }
 
@@ -452,7 +452,9 @@ export async function exportSearchResultImage({
 
   const fileName = buildFileName();
   const blob = await canvasToPngBlob(canvas);
-  const file = new File([blob], fileName, { type: "image/png" });
+  const file = new File([blob], fileName, {
+    type: CONSTANTS.IMAGE_EXPORT_MIME_TYPE,
+  });
 
   // スマホ等のモバイル環境では Web Share API（画像ファイル共有）を優先
   if (
@@ -465,7 +467,7 @@ export async function exportSearchResultImage({
     try {
       await navigator.share({
         files: [file],
-        title: "わくわくの実 ステータス計算結果",
+        title: CONSTANTS.IMAGE_EXPORT_SHARE_TITLE,
       });
       return;
     } catch (err: any) {
@@ -492,6 +494,6 @@ export async function exportSearchResultImage({
     // ブラウザがURLを読み込む時間を少し確保してから解放
     setTimeout(() => {
       URL.revokeObjectURL(blobUrl);
-    }, 60000);
+    }, CONSTANTS.BLOB_URL_REVOKE_DELAY_MS);
   }
 }
