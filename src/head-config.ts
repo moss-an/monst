@@ -21,7 +21,7 @@ export interface PageHeadConfig {
 
 export const headSiteConfig: HeadSiteConfig = {
   ...siteConfig,
-  // SEO基本タグ（title, description, og:*, twitter:card）以外の全ページ共通 <head> 要素
+  // 全ページ共通の <head> 要素
   // ページ階層に応じて ./ または ../ に自動置換したい箇所には {prefix} を使えます
   commonHeadTags: [
     '<meta charset="UTF-8" />',
