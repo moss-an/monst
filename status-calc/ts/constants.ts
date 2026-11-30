@@ -13,6 +13,8 @@ export const DEFAULT_PAGE_SIZE = 5;
 
 export const MAX_SEARCH_RESULTS_LIMIT = 3000; // 検索結果の最大許容数
 
+export const IMAGE_EXPORT_FIXED_LIMIT = 10; // 画像出力の固定表示件数上限
+
 export const CALC_LOADING_DELAY_MS = 50; // ロード遅延時間（ミリ秒）
 
 // ステータス・許容範囲の入力上限値
