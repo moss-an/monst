@@ -41,6 +41,19 @@ export const DEFAULT_LUCK_BONUS = 1.05;
 export const DEFAULT_MULTI = 1.0;
 export const DEFAULT_CLEAR_SEC = 50;
 
+// 画像出力関連定数
+export const IMAGE_EXPORT_MIME_TYPE = "image/png"; // 画像出力のMIMEタイプ
+export const IMAGE_EXPORT_SHARE_TITLE = "ランク計算結果"; // 画像共有時のタイトル
+export const IMAGE_EXPORT_SUCCESS_DURATION_MS = 2500; // 画像保存完了表示の持続時間（ミリ秒）
+export const BLOB_URL_REVOKE_DELAY_MS = 60_000; // Object URL 解放までの遅延時間（ミリ秒）
+export const ERROR_MSG_IMAGE_EXPORT_FAILED = "画像の生成・保存に失敗しました。";
+
+// 警告メッセージ定義
+export const WARNING_DAILY_TIME_EXCEEDED_TITLE =
+  "警告: 1日の必要周回時間が24時間を超えています。";
+export const WARNING_DAILY_TIME_EXCEEDED_BODY =
+  "現実的に不可能なスケジュールです。期間を長めに設定するなど、再調整してください。";
+
 export const WAKUWAKU_OPTIONS: SelectOption[] = [
   { label: "学び 特級EL", value: 1.65 },
   { label: "学び 特級L", value: 1.6 },

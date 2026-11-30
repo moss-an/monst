@@ -6,6 +6,7 @@
 import { createApp, ref, computed, onMounted, nextTick } from "vue";
 import * as CONSTANTS from "./constants";
 import * as Logic from "./logic";
+import { exportRankResultImage, ExportRankSummaryInput } from "./image-export";
 
 import textRankTable from "../csv/rank_table_1_999.csv?raw";
 import textStepTable from "../csv/rank_step_table.csv?raw";
@@ -38,6 +39,10 @@ createApp({
     const maxCustomDecDigits = CONSTANTS.MAX_CUSTOM_DEC_DIGITS;
     const maxBaseExp = CONSTANTS.MAX_BASE_EXP;
     const maxClearSec = CONSTANTS.MAX_CLEAR_SEC;
+    const warningDailyTimeExceededTitle =
+      CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_TITLE;
+    const warningDailyTimeExceededBody =
+      CONSTANTS.WARNING_DAILY_TIME_EXCEEDED_BODY;
 
     const wakuwakuOptions = CONSTANTS.WAKUWAKU_OPTIONS;
     const spotOptions = CONSTANTS.SPOT_OPTIONS;
@@ -1098,6 +1103,89 @@ createApp({
       return dailyTotalSeconds.value > 86400; // 24 hours in seconds
     });
 
+    const isScheduleOpen = ref<boolean>(false);
+    const handleScheduleToggle = (e: Event): void => {
+      const details = e.target as HTMLDetailsElement | null;
+      if (details) {
+        isScheduleOpen.value = details.open;
+      }
+    };
+    const isExportingImage = ref<boolean>(false);
+    const isExportSuccess = ref<boolean>(false);
+    const imageExportError = ref<string | null>(null);
+    let exportSuccessTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const findOptionLabel = (
+      options: CONSTANTS.SelectOption[],
+      val: number,
+    ): string => {
+      return options.find((o) => o.value === val)?.label ?? String(val);
+    };
+
+    const exportResultImage = async (): Promise<void> => {
+      if (isExportingImage.value) return;
+      isExportingImage.value = true;
+      imageExportError.value = null;
+
+      try {
+        const payload: ExportRankSummaryInput = {
+          currentRank: currentRank.value,
+          currentExp: currentExp.value,
+          targetRank: targetRank.value,
+          targetExp: targetExp.value,
+          fallbackStartRank: fallbackStartRank.value,
+          fallbackEffectiveExp: fallbackEffectiveExp.value,
+          baseMultiplier: baseMultiplier.value,
+          totalMultiplier: totalMultiplier.value,
+          wakuwakuLabel: findOptionLabel(
+            wakuwakuOptions,
+            selectedWakuwaku.value,
+          ),
+          spotLabel: findOptionLabel(spotOptions, selectedSpot.value),
+          eventLabel: findOptionLabel(eventOptions, selectedEvent.value),
+          expUpMonsterLabel: findOptionLabel(
+            expUpMonsterOptions,
+            selectedExpUpMonster.value,
+          ),
+          luckBonusLabel: findOptionLabel(
+            luckBonusOptions,
+            selectedLuckBonus.value,
+          ),
+          multiLabel: findOptionLabel(multiOptions, selectedMulti.value),
+          customMultiplier: customMultiplier.value,
+          questName: selectedPreset.value.name,
+          baseExp: baseExp.value,
+          clearSec: clearSec.value,
+          runsPerHour: runsPerHour.value,
+          requiredTotalExp: requiredTotalExp.value,
+          earnedExpPerRun: earnedExpPerRun.value,
+          totalRuns: totalRuns.value,
+          timeResult: timeResult.value,
+          hasSchedule: isScheduleOpen.value,
+          fromDate: fromDate.value,
+          toDate: toDate.value,
+          scheduleDaysCount: scheduleDaysCount.value,
+          dailyRequiredRuns: dailyRequiredRuns.value,
+          dailyTimeResult: dailyTimeResult.value,
+          isDailyTimeExceeding24Hours: isDailyTimeExceeding24Hours.value,
+        };
+
+        const completed = await exportRankResultImage(payload);
+        if (completed) {
+          isExportSuccess.value = true;
+          if (exportSuccessTimer) clearTimeout(exportSuccessTimer);
+          exportSuccessTimer = setTimeout(() => {
+            isExportSuccess.value = false;
+          }, CONSTANTS.IMAGE_EXPORT_SUCCESS_DURATION_MS);
+        }
+      } catch (err) {
+        console.error("画像出力エラー:", err);
+        imageExportError.value = CONSTANTS.ERROR_MSG_IMAGE_EXPORT_FAILED;
+      } finally {
+        isExportingImage.value = false;
+      }
+    };
+
     return {
       maxRank,
       maxExp,
@@ -1107,6 +1195,8 @@ createApp({
       maxCustomDecDigits,
       maxBaseExp,
       maxClearSec,
+      warningDailyTimeExceededTitle,
+      warningDailyTimeExceededBody,
       wakuwakuOptions,
       spotOptions,
       eventOptions,
@@ -1187,6 +1277,12 @@ createApp({
       dailyRequiredRuns,
       dailyTimeResult,
       isDailyTimeExceeding24Hours,
+      isScheduleOpen,
+      handleScheduleToggle,
+      isExportingImage,
+      isExportSuccess,
+      imageExportError,
+      exportResultImage,
     };
   },
 }).mount("#app");

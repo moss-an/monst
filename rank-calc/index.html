@@ -613,7 +613,43 @@
         <section
           class="bg-amber-950/40 border border-amber-500/40 p-4 sm:p-6 rounded-xl space-y-4"
         >
-          <h2 class="text-xl font-bold text-amber-300 text-center">計算結果</h2>
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          >
+            <div class="hidden sm:block sm:w-36" aria-hidden="true"></div>
+            <h2 class="text-xl font-bold text-amber-300 text-center">
+              計算結果
+            </h2>
+            <div class="flex justify-end sm:w-36">
+              <button
+                type="button"
+                @click="exportResultImage"
+                :disabled="isExportingImage"
+                :class="
+                  isExportSuccess
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60'
+                    : 'bg-slate-900/80 hover:bg-slate-700 text-slate-300 hover:text-amber-200 border-slate-600/80 hover:border-amber-400/40'
+                "
+                class="h-10 sm:h-8 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-2.5 rounded-lg border font-medium text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span aria-hidden="true"
+                  >{{ isExportSuccess ? '✓' : '🖼️' }}</span
+                >
+                <span
+                  >{{ isExportingImage ? '画像生成中...' : isExportSuccess ?
+                  '保存しました' : '結果を画像保存' }}</span
+                >
+              </button>
+            </div>
+          </div>
+
+          <p
+            v-if="imageExportError"
+            class="bg-rose-500/10 border border-rose-500/40 rounded-lg px-3 py-2 text-xs text-rose-200"
+          >
+            {{ imageExportError }}
+          </p>
+
           <div
             class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-center"
           >
@@ -690,6 +726,7 @@
 
         <!-- 周回ペース計画トグル -->
         <details
+          @toggle="handleScheduleToggle"
           class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden group"
         >
           <summary
@@ -820,10 +857,10 @@
                 <span class="text-base flex-shrink-0">⚠️</span>
                 <div class="min-w-0 flex-1">
                   <span class="font-bold text-red-300 block sm:inline"
-                    >警告: 1日の必要周回時間が24時間を超えています。</span
+                    >{{ warningDailyTimeExceededTitle }}</span
                   >
                   <p class="text-red-300/90 text-xs mt-0.5">
-                    現実的に不可能なスケジュールです。期間を長めに設定するなど、再調整してください。
+                    {{ warningDailyTimeExceededBody }}
                   </p>
                 </div>
               </div>
