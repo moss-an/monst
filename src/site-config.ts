@@ -5,14 +5,14 @@
 
 export type PageKey = string;
 
-export interface SiteBaseConfig {
+export interface SiteConfig {
   siteName: string;
   siteUrl: string;
   defaultOgImage: string;
   twitterCard: string;
 }
 
-export const siteBaseConfig: SiteBaseConfig = {
+export const siteConfig: SiteConfig = {
   siteName: "モンスト 便利ツール集",
   siteUrl: "https://monst.moss-an.workers.dev/",
   defaultOgImage: "https://monst.moss-an.workers.dev/ogp.png",

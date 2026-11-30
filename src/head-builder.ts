@@ -6,10 +6,10 @@
 import { relative } from "path";
 import type { Plugin } from "vite";
 import {
-  siteConfig,
-  pagesSeo,
+  headSiteConfig,
+  pagesHeadConfig,
   type PageKey,
-  type PageSeoConfig,
+  type PageHeadConfig,
 } from "./head-config";
 
 function escapeAttr(str: string): string {
@@ -34,19 +34,19 @@ function resolvePageKey(
   if (!filename) return "main";
   const rel = relative(rootDir, filename).replace(/\\/g, "/");
   if (!rel || rel === "index.html") return "main";
-  const match = rel.match(/^(.+?)[\\/]index\.html$/);
+  const match = rel.match(/^(.+?)[/]index\.html$/);
   return match ? match[1] : "main";
 }
 
-function resolvePageSeo(pageKey: PageKey): PageSeoConfig {
-  if (pagesSeo[pageKey]) {
-    return pagesSeo[pageKey];
+function resolvePageHead(pageKey: PageKey): PageHeadConfig {
+  if (pagesHeadConfig[pageKey]) {
+    return pagesHeadConfig[pageKey];
   }
   const normalizedPath = `${pageKey.replace(/^\/+|\/+$/g, "")}/`;
   return {
     path: normalizedPath,
-    title: siteConfig.siteName,
-    description: pagesSeo.main?.description || "",
+    title: headSiteConfig.siteName,
+    description: pagesHeadConfig.main?.description || "",
     extraHeadTags: [],
   };
 }
@@ -63,11 +63,11 @@ function applyPrefix(tag: string, prefix: string): string {
 
 function buildWebSiteJsonLd(): string {
   // NOTE: 検索エンジンのサイト名判定仕様上、urlにはドメイン直下を指定
-  const domainUrl = new URL("/", siteConfig.siteUrl).toString();
+  const domainUrl = new URL("/", headSiteConfig.siteUrl).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: siteConfig.siteName,
+    name: headSiteConfig.siteName,
     url: domainUrl,
   };
   const safeJson = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
@@ -75,12 +75,12 @@ function buildWebSiteJsonLd(): string {
 }
 
 function buildHeadTags(pageKey: PageKey): string {
-  const page = resolvePageSeo(pageKey);
+  const page = resolvePageHead(pageKey);
   const prefix = getRelPrefix(pageKey);
-  const ogUrl = new URL(page.path, siteConfig.siteUrl).toString();
-  const ogImage = page.ogImage || siteConfig.defaultOgImage;
+  const ogUrl = new URL(page.path, headSiteConfig.siteUrl).toString();
+  const ogImage = page.ogImage || headSiteConfig.defaultOgImage;
 
-  const customCommonTags = (siteConfig.commonHeadTags || []).map(
+  const customCommonTags = (headSiteConfig.commonHeadTags || []).map(
     (t) => `    ${applyPrefix(t, prefix)}`,
   );
   const customPageTags = (page.extraHeadTags || []).map(
@@ -93,10 +93,10 @@ function buildHeadTags(pageKey: PageKey): string {
     `    <meta name="description" content="${escapeAttr(page.description)}" />`,
     `    <meta property="og:title" content="${escapeAttr(page.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(page.description)}" />`,
-    `    <meta property="og:site_name" content="${escapeAttr(siteConfig.siteName)}" />`,
+    `    <meta property="og:site_name" content="${escapeAttr(headSiteConfig.siteName)}" />`,
     `    <meta property="og:image" content="${escapeAttr(ogImage)}" />`,
     `    <meta property="og:url" content="${escapeAttr(ogUrl)}" />`,
-    `    <meta name="twitter:card" content="${escapeAttr(siteConfig.twitterCard)}" />`,
+    `    <meta name="twitter:card" content="${escapeAttr(headSiteConfig.twitterCard)}" />`,
     ...(pageKey === "main" ? [buildWebSiteJsonLd()] : []),
     ...customPageTags,
   ];

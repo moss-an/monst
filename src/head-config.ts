@@ -3,19 +3,15 @@
  * @description 各ページのSEOメタ情報・共通/追加headタグ定義
  */
 
-import { siteBaseConfig, type PageKey } from "./site-config";
+import { siteConfig, type PageKey, type SiteConfig } from "./site-config";
 
-export type { PageKey };
+export type { PageKey, SiteConfig };
 
-export interface SiteConfig {
-  siteName: string;
-  siteUrl: string;
-  defaultOgImage: string;
-  twitterCard: string;
+export interface HeadSiteConfig extends SiteConfig {
   commonHeadTags: string[];
 }
 
-export interface PageSeoConfig {
+export interface PageHeadConfig {
   path: string;
   title: string;
   description: string;
@@ -23,8 +19,8 @@ export interface PageSeoConfig {
   extraHeadTags?: string[];
 }
 
-export const siteConfig: SiteConfig = {
-  ...siteBaseConfig,
+export const headSiteConfig: HeadSiteConfig = {
+  ...siteConfig,
   // SEO基本タグ（title, description, og:*, twitter:card）以外の全ページ共通 <head> 要素
   // ページ階層に応じて ./ または ../ に自動置換したい箇所には {prefix} を使えます
   commonHeadTags: [
@@ -36,7 +32,7 @@ export const siteConfig: SiteConfig = {
   ],
 };
 
-export const pagesSeo: Record<string, PageSeoConfig> = {
+export const pagesHeadConfig: Record<string, PageHeadConfig> = {
   main: {
     path: "",
     title: "モンスト 便利ツール集",
