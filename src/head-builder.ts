@@ -1,11 +1,16 @@
 /**
  * @file head-builder.ts
- * @description ビルド時に各HTMLの<head>へSEO基本タグと共通/個別headタグ（{prefix}置換付き）を注入するViteプラグイン
+ * @description 各HTMLにheadタグを注入するViteプラグイン
  */
 
 import { relative } from "path";
 import type { Plugin } from "vite";
-import { siteConfig, pagesSeo } from "./head-config";
+import {
+  headSiteConfig,
+  pagesHeadConfig,
+  type PageHeadConfig,
+} from "./head-config";
+import type { PageKey } from "./site-config";
 
 function escapeAttr(str: string): string {
   return String(str)
@@ -25,15 +30,28 @@ function escapeHtml(str: string): string {
 function resolvePageKey(
   filename?: string,
   rootDir: string = process.cwd(),
-): string {
+): PageKey {
   if (!filename) return "main";
   const rel = relative(rootDir, filename).replace(/\\/g, "/");
   if (!rel || rel === "index.html") return "main";
-  const match = rel.match(/^(.+?)[\/]index\.html$/);
+  const match = rel.match(/^(.+?)[/]index\.html$/);
   return match ? match[1] : "main";
 }
 
-function getRelPrefix(pageKey: string): string {
+function resolvePageHead(pageKey: PageKey): PageHeadConfig {
+  if (pagesHeadConfig[pageKey]) {
+    return pagesHeadConfig[pageKey];
+  }
+  const normalizedPath = `${pageKey.replace(/^\/+|\/+$/g, "")}/`;
+  return {
+    path: normalizedPath,
+    title: headSiteConfig.siteName,
+    description: pagesHeadConfig.main?.description || "",
+    extraHeadTags: [],
+  };
+}
+
+function getRelPrefix(pageKey: PageKey): string {
   if (pageKey === "main") return "./";
   const depth = pageKey.split("/").filter(Boolean).length;
   return "../".repeat(depth);
@@ -45,24 +63,24 @@ function applyPrefix(tag: string, prefix: string): string {
 
 function buildWebSiteJsonLd(): string {
   // NOTE: 検索エンジンのサイト名判定仕様上、urlにはドメイン直下を指定
-  const domainUrl = new URL("/", siteConfig.siteUrl).toString();
+  const domainUrl = new URL("/", headSiteConfig.siteUrl).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: siteConfig.siteName,
+    name: headSiteConfig.siteName,
     url: domainUrl,
   };
   const safeJson = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
   return `    <script type="application/ld+json">${safeJson}</script>`;
 }
 
-function buildHeadTags(pageKey: string): string {
-  const page = pagesSeo[pageKey] || pagesSeo.main;
+function buildHeadTags(pageKey: PageKey): string {
+  const page = resolvePageHead(pageKey);
   const prefix = getRelPrefix(pageKey);
-  const ogUrl = new URL(page.path, siteConfig.siteUrl).toString();
-  const ogImage = page.ogImage || siteConfig.defaultOgImage;
+  const ogUrl = new URL(page.path, headSiteConfig.siteUrl).toString();
+  const ogImage = page.ogImage || headSiteConfig.defaultOgImage;
 
-  const customCommonTags = (siteConfig.commonHeadTags || []).map(
+  const customCommonTags = (headSiteConfig.commonHeadTags || []).map(
     (t) => `    ${applyPrefix(t, prefix)}`,
   );
   const customPageTags = (page.extraHeadTags || []).map(
@@ -75,10 +93,10 @@ function buildHeadTags(pageKey: string): string {
     `    <meta name="description" content="${escapeAttr(page.description)}" />`,
     `    <meta property="og:title" content="${escapeAttr(page.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(page.description)}" />`,
-    `    <meta property="og:site_name" content="${escapeAttr(siteConfig.siteName)}" />`,
+    `    <meta property="og:site_name" content="${escapeAttr(headSiteConfig.siteName)}" />`,
     `    <meta property="og:image" content="${escapeAttr(ogImage)}" />`,
     `    <meta property="og:url" content="${escapeAttr(ogUrl)}" />`,
-    `    <meta name="twitter:card" content="${escapeAttr(siteConfig.twitterCard)}" />`,
+    `    <meta name="twitter:card" content="${escapeAttr(headSiteConfig.twitterCard)}" />`,
     ...(pageKey === "main" ? [buildWebSiteJsonLd()] : []),
     ...customPageTags,
   ];

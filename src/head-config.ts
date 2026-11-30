@@ -1,17 +1,15 @@
 /**
  * @file head-config.ts
- * @description サイト共通設定および各ページのSEOメタ情報・追加headタグ定義
+ * @description 各ページのheadタグ定義
  */
 
-export interface SiteConfig {
-  siteName: string;
-  siteUrl: string;
-  defaultOgImage: string;
-  twitterCard: string;
+import { siteConfig, type PageKey, type SiteConfig } from "./site-config";
+
+export interface HeadSiteConfig extends SiteConfig {
   commonHeadTags: string[];
 }
 
-export interface PageSeoConfig {
+export interface PageHeadConfig {
   path: string;
   title: string;
   description: string;
@@ -19,12 +17,9 @@ export interface PageSeoConfig {
   extraHeadTags?: string[];
 }
 
-export const siteConfig: SiteConfig = {
-  siteName: "モンスト 便利ツール集",
-  siteUrl: "https://monst.moss-an.workers.dev/",
-  defaultOgImage: "https://monst.moss-an.workers.dev/ogp.png",
-  twitterCard: "summary_large_image",
-  // SEO基本タグ（title, description, og:*, twitter:card）以外の全ページ共通 <head> 要素
+export const headSiteConfig: HeadSiteConfig = {
+  ...siteConfig,
+  // 全ページ共通の <head> 要素
   // ページ階層に応じて ./ または ../ に自動置換したい箇所には {prefix} を使えます
   commonHeadTags: [
     '<meta charset="UTF-8" />',
@@ -35,7 +30,7 @@ export const siteConfig: SiteConfig = {
   ],
 };
 
-export const pagesSeo: Record<string, PageSeoConfig> = {
+export const pagesHeadConfig: Record<string, PageHeadConfig> = {
   main: {
     path: "",
     title: "モンスト 便利ツール集",

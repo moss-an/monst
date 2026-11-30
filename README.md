@@ -26,6 +26,7 @@ monst/
 │   ├── common.ts                   # 全ページ共通の初期化エントリ
 │   ├── components/                 # 汎用UIコンポーネント
 │   ├── tools.ts                    # ツール一覧の定義
+│   ├── site-config.ts              # サイト共通の基本情報定義
 │   ├── head-config.ts              # 各ページのheadタグ定義
 │   └── input.css                   # スタイル
 ├── Dockerfile                      # 開発環境用Dockerイメージ定義
@@ -96,9 +97,13 @@ docker compose -f docker-compose.font-subset.yml up --build
 
 各ページの `<head>` 要素は、一部を除き各 `index.html` には直書きせず一元管理しています。
 
+- **`src/site-config.ts`**:
+
+  サイト共通の基本情報を定義しています。
+
 - **`src/head-config.ts`**:
 
-  サイト全体の設定と各ページごとのメタ情報を定義しています。
+  各ページごとの `<head>` タグを定義しています。
 
   新しいページを追加した際やメタ情報を変更したい場合は、このファイルを編集します。
 
@@ -106,7 +111,7 @@ docker compose -f docker-compose.font-subset.yml up --build
 
   `vite.config.mts` から呼び出されるカスタム Vite プラグインです。
 
-  開発時・ビルド時に各 `index.html` の `<head>` 内へ、`src/head-config.ts` で定義された内容を自動注入します。
+  開発時・ビルド時に各 `index.html` の `<head>` タグを自動注入します。
 
 - **`src/common.ts`**:
 
