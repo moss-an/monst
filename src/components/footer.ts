@@ -28,7 +28,7 @@ function initFooter(): void {
 
   const disclaimerHtml = `
     <p class="text-[11px] text-slate-400">
-      ※非公式ファンサイトであり、株式会社MIXIおよび『モンスターストライク』公式とは関係ありません。
+      ※ 非公式ファンサイトであり、株式会社MIXIおよび『モンスターストライク』公式とは関係ありません。
     </p>
   `;
 
