@@ -497,7 +497,7 @@ createApp({
       }
     };
 
-    const exportResultImage = (): void => {
+    const exportResultImage = async (): Promise<void> => {
       if (
         isExportingImage.value ||
         !hasSearched.value ||
@@ -510,7 +510,7 @@ createApp({
       imageExportError.value = null;
 
       try {
-        exportSearchResultImage({
+        await exportSearchResultImage({
           condition: {
             baseHp: baseHpInput.value,
             baseAtk: baseAtkInput.value,
