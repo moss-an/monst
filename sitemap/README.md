@@ -4,6 +4,8 @@
 
 - `sitemap.xml`: 検索エンジンに公開ページや更新を伝えるための XML サイトマップです。
 
+`package.json` の `build` スクリプトに `node sitemap/generate-sitemap.cjs` を記載しているため、`npm run build` 実行後に自動で生成されます。
+
 ## 運用時の注意
 
 `src/site-config.ts` の `siteUrl` を基準とした URL を出力します。
