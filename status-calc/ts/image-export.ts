@@ -160,12 +160,57 @@ function buildConditionSummaryLines(
   ];
 }
 
-export function exportSearchResultImage({
+function buildFileName(): string {
+  const now = new Date();
+  const ts = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+    "_",
+    String(now.getHours()).padStart(2, "0"),
+    String(now.getMinutes()).padStart(2, "0"),
+    String(now.getSeconds()).padStart(2, "0"),
+  ].join("");
+  return `status-calc-${ts}.png`;
+}
+
+function isTouchOrMobileDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const isIPadOs =
+    navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  return isMobileUa || isIPadOs;
+}
+
+function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("Failed to convert canvas to PNG Blob"));
+      }
+    }, CONSTANTS.IMAGE_EXPORT_MIME_TYPE);
+  });
+}
+
+function triggerAnchorDownload(url: string, fileName: string): void {
+  const link = document.createElement("a");
+  link.download = fileName;
+  link.href = url;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export async function exportSearchResultImage({
   condition,
   sortedResults,
   sortKey,
   sortOrder,
-}: ExportResultImageParams): void {
+}: ExportResultImageParams): Promise<void> {
   const totalCount = sortedResults.length;
   if (totalCount === 0) {
     return;
@@ -405,21 +450,50 @@ export function exportSearchResultImage({
     totalHeight - 20,
   );
 
-  const dataUrl = canvas.toDataURL("image/png");
-  const link = document.createElement("a");
-  const now = new Date();
-  const ts = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0"),
-    "_",
-    String(now.getHours()).padStart(2, "0"),
-    String(now.getMinutes()).padStart(2, "0"),
-    String(now.getSeconds()).padStart(2, "0"),
-  ].join("");
-  link.download = `status-calc-${ts}.png`;
-  link.href = dataUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const fileName = buildFileName();
+  const blob = await canvasToPngBlob(canvas);
+  const file = new File([blob], fileName, {
+    type: CONSTANTS.IMAGE_EXPORT_MIME_TYPE,
+  });
+
+  // スマホ等のモバイル環境では Web Share API（画像ファイル共有）を優先
+  if (
+    isTouchOrMobileDevice() &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    (typeof navigator.canShare !== "function" ||
+      navigator.canShare({ files: [file] }))
+  ) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: CONSTANTS.IMAGE_EXPORT_SHARE_TITLE,
+      });
+      return;
+    } catch (err: any) {
+      // ユーザーが共有シートをキャンセルした場合は中断
+      if (err && err.name === "AbortError") {
+        return;
+      }
+      // 共有失敗時は下のBlob URLフォールバックへ進む
+    }
+  }
+
+  const blobUrl = URL.createObjectURL(blob);
+  try {
+    if (isTouchOrMobileDevice()) {
+      // iOS Safari等で download 属性が効かない場合でも別タブで画像を表示して保存可能にする
+      const opened = window.open(blobUrl, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        triggerAnchorDownload(blobUrl, fileName);
+      }
+    } else {
+      triggerAnchorDownload(blobUrl, fileName);
+    }
+  } finally {
+    // ブラウザがURLを読み込む時間を少し確保してから解放
+    setTimeout(() => {
+      URL.revokeObjectURL(blobUrl);
+    }, CONSTANTS.BLOB_URL_REVOKE_DELAY_MS);
+  }
 }
