@@ -124,7 +124,7 @@ docker compose -f docker-compose.font-subset.yml up --build
 
 `main` ブランチ（およびプレビュー対象ブランチ）へ変更が push / マージされると、Cloudflare Workers が自動でビルドとデプロイを行います。
 
-`.github/workflows/deploy.yml` は GitHub Pages におけるデプロイ用であり、Cloudflare Workers への移行に伴い無効化しています。
+`.github/workflows/deploy.yml` は GitHub Pages におけるデプロイ用であり、配信基盤の移行に伴い無効化しています。
 
 ビルド成果物（`dist/` 内のファイル群）は `.gitignore` で除外されており、リポジトリに手動で push する必要はありません。ローカルや Docker でのビルド・起動は、あくまで手元での確認・テスト用として行います。
 
