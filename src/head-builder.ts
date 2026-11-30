@@ -5,7 +5,12 @@
 
 import { relative } from "path";
 import type { Plugin } from "vite";
-import { siteConfig, pagesSeo } from "./head-config";
+import {
+  siteConfig,
+  pagesSeo,
+  type PageKey,
+  type PageSeoConfig,
+} from "./head-config";
 
 function escapeAttr(str: string): string {
   return String(str)
@@ -25,15 +30,28 @@ function escapeHtml(str: string): string {
 function resolvePageKey(
   filename?: string,
   rootDir: string = process.cwd(),
-): string {
+): PageKey {
   if (!filename) return "main";
   const rel = relative(rootDir, filename).replace(/\\/g, "/");
   if (!rel || rel === "index.html") return "main";
-  const match = rel.match(/^(.+?)[\/]index\.html$/);
+  const match = rel.match(/^(.+?)[\\/]index\.html$/);
   return match ? match[1] : "main";
 }
 
-function getRelPrefix(pageKey: string): string {
+function resolvePageSeo(pageKey: PageKey): PageSeoConfig {
+  if (pagesSeo[pageKey]) {
+    return pagesSeo[pageKey];
+  }
+  const normalizedPath = `${pageKey.replace(/^\/+|\/+$/g, "")}/`;
+  return {
+    path: normalizedPath,
+    title: siteConfig.siteName,
+    description: pagesSeo.main?.description || "",
+    extraHeadTags: [],
+  };
+}
+
+function getRelPrefix(pageKey: PageKey): string {
   if (pageKey === "main") return "./";
   const depth = pageKey.split("/").filter(Boolean).length;
   return "../".repeat(depth);
@@ -56,8 +74,8 @@ function buildWebSiteJsonLd(): string {
   return `    <script type="application/ld+json">${safeJson}</script>`;
 }
 
-function buildHeadTags(pageKey: string): string {
-  const page = pagesSeo[pageKey] || pagesSeo.main;
+function buildHeadTags(pageKey: PageKey): string {
+  const page = resolvePageSeo(pageKey);
   const prefix = getRelPrefix(pageKey);
   const ogUrl = new URL(page.path, siteConfig.siteUrl).toString();
   const ogImage = page.ogImage || siteConfig.defaultOgImage;

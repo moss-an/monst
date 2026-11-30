@@ -1,7 +1,11 @@
 /**
  * @file head-config.ts
- * @description サイト共通設定および各ページのSEOメタ情報・追加headタグ定義
+ * @description 各ページのSEOメタ情報・共通/追加headタグ定義
  */
+
+import { siteBaseConfig, type PageKey } from "./site-config";
+
+export type { PageKey };
 
 export interface SiteConfig {
   siteName: string;
@@ -20,10 +24,7 @@ export interface PageSeoConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  siteName: "モンスト 便利ツール集",
-  siteUrl: "https://monst.moss-an.workers.dev/",
-  defaultOgImage: "https://monst.moss-an.workers.dev/ogp.png",
-  twitterCard: "summary_large_image",
+  ...siteBaseConfig,
   // SEO基本タグ（title, description, og:*, twitter:card）以外の全ページ共通 <head> 要素
   // ページ階層に応じて ./ または ../ に自動置換したい箇所には {prefix} を使えます
   commonHeadTags: [

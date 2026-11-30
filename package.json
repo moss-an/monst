@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build && node sitemap/generate-sitemap.cjs",
     "typecheck": "tsc --noEmit"
   },
   "repository": {
