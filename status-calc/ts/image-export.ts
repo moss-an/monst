@@ -25,12 +25,14 @@ export interface ExportConditionSummaryInput {
   spotLabel: string;
   selectedGrades: FRUITS.FruitGrade[];
   selectedCategories: FRUITS.FruitCategory[];
-  selectableCategoryCount: number;
+  allSelectableCategories: FRUITS.FruitCategory[];
 }
 
 export interface ExportResultImageParams {
   condition: ExportConditionSummaryInput;
-  sortedResults: Logic.FruitCombinationResult[];
+  targetResults: Logic.FruitCombinationResult[];
+  totalCount: number;
+  rangeStart: number;
   sortKey: ExportSortKey;
   sortOrder: ExportSortOrder;
 }
@@ -111,13 +113,21 @@ function buildConditionSummaryLines(
       ? input.selectedGrades.join(" / ")
       : "未選択";
 
+  const totalSelectable = input.allSelectableCategories.length;
+  const selectedCount = input.selectedCategories.length;
   let catsText = "すべて選択中";
-  if (input.selectedCategories.length === 0) {
+
+  if (selectedCount === 0) {
     catsText = "未選択";
-  } else if (
-    input.selectedCategories.length !== input.selectableCategoryCount
-  ) {
-    catsText = `${input.selectedCategories.length}/${input.selectableCategoryCount}種類（${input.selectedCategories.join("、")}）`;
+  } else if (selectedCount < totalSelectable) {
+    const unselected = input.allSelectableCategories.filter(
+      (cat) => !input.selectedCategories.includes(cat),
+    );
+    if (selectedCount > unselected.length) {
+      catsText = `${unselected.join("、")} を除く ${selectedCount}/${totalSelectable}種類`;
+    } else {
+      catsText = `${selectedCount}/${totalSelectable}種類（${input.selectedCategories.join("、")}）`;
+    }
   }
 
   return [
@@ -207,13 +217,15 @@ function triggerAnchorDownload(url: string, fileName: string): void {
 
 export async function exportSearchResultImage({
   condition,
-  sortedResults,
+  targetResults,
+  totalCount,
+  rangeStart,
   sortKey,
   sortOrder,
-}: ExportResultImageParams): Promise<void> {
-  const totalCount = sortedResults.length;
-  if (totalCount === 0) {
-    return;
+}: ExportResultImageParams): Promise<boolean> {
+  const rowsToDraw = targetResults.slice(0, CONSTANTS.IMAGE_EXPORT_MAX_LIMIT);
+  if (totalCount === 0 || rowsToDraw.length === 0) {
+    return false;
   }
 
   const canvas = document.createElement("canvas");
@@ -230,8 +242,8 @@ export async function exportSearchResultImage({
   const monoFont =
     "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-  const rowsToDraw = sortedResults.slice(0, CONSTANTS.IMAGE_EXPORT_FIXED_LIMIT);
-  const exportRangeLabel = `上位1〜${rowsToDraw.length.toLocaleString()}件`;
+  const rangeEnd = rangeStart + rowsToDraw.length - 1;
+  const exportRangeLabel = `表示中 ${rangeStart.toLocaleString()}〜${rangeEnd.toLocaleString()}件`;
   const conditionItems = buildConditionSummaryLines(condition);
 
   const condLabelColWidth = 150;
@@ -469,11 +481,11 @@ export async function exportSearchResultImage({
         files: [file],
         title: CONSTANTS.IMAGE_EXPORT_SHARE_TITLE,
       });
-      return;
+      return true;
     } catch (err: any) {
       // ユーザーが共有シートをキャンセルした場合は中断
       if (err && err.name === "AbortError") {
-        return;
+        return false;
       }
       // 共有失敗時は下のBlob URLフォールバックへ進む
     }
@@ -490,6 +502,7 @@ export async function exportSearchResultImage({
     } else {
       triggerAnchorDownload(blobUrl, fileName);
     }
+    return true;
   } finally {
     // ブラウザがURLを読み込む時間を少し確保してから解放
     setTimeout(() => {

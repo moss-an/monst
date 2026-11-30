@@ -8,14 +8,15 @@ export const MAX_FRUIT_SLOTS_OPTIONS = [
 ];
 export const DEFAULT_MAX_FRUIT_SLOTS = 3;
 
-export const PAGE_SIZE_OPTIONS = [5, 20, 50, 100, 300];
+export const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 300];
 export const DEFAULT_PAGE_SIZE = 5;
 
 export const MAX_SEARCH_RESULTS_LIMIT = 3000; // 検索結果の最大許容数
 
-export const IMAGE_EXPORT_FIXED_LIMIT = 10; // 画像出力の固定表示件数上限
+export const IMAGE_EXPORT_MAX_LIMIT = 10; // 画像出力の最大表示件数上限
 export const IMAGE_EXPORT_MIME_TYPE = "image/png"; // 画像出力のMIMEタイプ
 export const IMAGE_EXPORT_SHARE_TITLE = "わくわくの実 ステータス計算結果"; // 画像共有時のタイトル
+export const IMAGE_EXPORT_SUCCESS_DURATION_MS = 2500; // 画像保存完了表示の持続時間（ミリ秒）
 export const BLOB_URL_REVOKE_DELAY_MS = 60_000; // Object URL 解放までの遅延時間（ミリ秒）
 
 export const CALC_LOADING_DELAY_MS = 50; // ロード遅延時間（ミリ秒）
