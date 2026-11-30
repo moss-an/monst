@@ -1,6 +1,6 @@
 /**
  * @file head-builder.ts
- * @description ビルド時に各HTMLにheadタグを注入するViteプラグイン
+ * @description 各HTMLにheadタグを注入するViteプラグイン
  */
 
 import { relative } from "path";
