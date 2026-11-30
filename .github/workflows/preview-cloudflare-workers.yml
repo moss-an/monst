@@ -1,0 +1,81 @@
+name: Preview Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: "cloudflare-workers-preview-${{ github.head_ref || github.ref_name }}"
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve Preview Alias from PR or Branch Hash
+        id: alias
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+          PR_EVENT_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR_EVENT_NUM" ]; then
+            PR_NUM="$PR_EVENT_NUM"
+          else
+            PR_NUM=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number // empty')
+          fi
+
+          if [ -n "$PR_NUM" ]; then
+            ALIAS="pr-${PR_NUM}"
+          else
+            HASH=$(printf '%s' "$BRANCH_NAME" | sha1sum | cut -c1-10)
+            ALIAS="br-${HASH}"
+          fi
+
+          echo "name=$ALIAS" >> "$GITHUB_OUTPUT"
+          echo "pr_num=$PR_NUM" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with Vite
+        run: npm run build
+
+      - name: Upload Preview Version to Cloudflare Workers
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: versions upload --preview-alias ${{ steps.alias.outputs.name }}
+
+      - name: Post Preview URL to PR
+        if: steps.alias.outputs.pr_num != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ steps.alias.outputs.pr_num }}
+          BRANCH_NAME: ${{ steps.alias.outputs.branch }}
+          ALIAS_NAME: ${{ steps.alias.outputs.name }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          gh pr comment "$PR_NUM" --body "🚀 **Cloudflare Workers プレビューを更新しました**
+          - ブランチ: \`${BRANCH_NAME}\`
+          - エイリアス: \`${ALIAS_NAME}\`
+          - URL: ${PREVIEW_URL}"
