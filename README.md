@@ -127,7 +127,7 @@ docker compose -f docker-compose.font-subset.yml up --build
 
 ## CI/CD
 
-`main` ブランチ（およびプレビュー対象ブランチ）へ変更が push / マージされると、Cloudflare Workers が自動でビルドとデプロイを行います。
+`main` ブランチ（およびプレビュー対象ブランチ）へ変更が push されると、Cloudflare Workers が自動でビルドとデプロイを行います。
 
 `.github/workflows/deploy.yml` は GitHub Pages におけるデプロイ用であり、配信基盤の移行に伴い無効化しています。
 
