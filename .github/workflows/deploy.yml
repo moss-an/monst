@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# NOTE: ホスティングを Cloudflare Pages に移行したため、GitHub Actions での自動デプロイを停止中
+# NOTE: ホスティングを Cloudflare Workers に移行したため、GitHub Actions での自動デプロイを停止中
 #
 # on:
 #   push:
