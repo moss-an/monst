@@ -8,6 +8,7 @@ import * as CONSTANTS from "./constants";
 import * as FRUITS from "./fruits";
 import * as SPOTS from "./spots";
 import * as Logic from "./logic";
+import { exportSearchResultImage } from "./image-export";
 
 type SortKey = "fruitCount" | "finalHp" | "finalAtk" | "finalSpd";
 type SortOrder = "asc" | "desc";
@@ -28,6 +29,7 @@ createApp({
     const maxAtkInputValue = CONSTANTS.MAX_ATK_INPUT_VALUE;
     const maxSpdInputValue = CONSTANTS.MAX_SPD_INPUT_VALUE;
     const maxSpdDecDigits = CONSTANTS.MAX_SPD_DEC_DIGITS;
+    const imageExportFixedLimit = CONSTANTS.IMAGE_EXPORT_FIXED_LIMIT;
 
     const baseHpInput = ref<string>(CONSTANTS.DEFAULT_BASE_HP_STR);
     const baseAtkInput = ref<string>(CONSTANTS.DEFAULT_BASE_ATK_STR);
@@ -63,6 +65,9 @@ createApp({
     const isCalculating = ref<boolean>(false);
     const hasSearched = ref<boolean>(false);
     const errorMessage = ref<string | null>(null);
+
+    const isExportingImage = ref<boolean>(false);
+    const imageExportError = ref<string | null>(null);
 
     const sortKey = ref<SortKey>("fruitCount");
     const sortOrder = ref<SortOrder>("asc");
@@ -382,6 +387,7 @@ createApp({
       if (isCalculating.value || hasValidationError.value) return;
       isCalculating.value = true;
       errorMessage.value = null;
+      imageExportError.value = null;
 
       setTimeout(() => {
         try {
@@ -491,6 +497,49 @@ createApp({
       }
     };
 
+    const exportResultImage = (): void => {
+      if (
+        isExportingImage.value ||
+        !hasSearched.value ||
+        totalCount.value === 0
+      ) {
+        return;
+      }
+
+      isExportingImage.value = true;
+      imageExportError.value = null;
+
+      try {
+        exportSearchResultImage({
+          condition: {
+            baseHp: baseHpInput.value,
+            baseAtk: baseAtkInput.value,
+            baseSpd: baseSpdInput.value,
+            hpMin: hpMinInput.value,
+            hpMax: hpMaxInput.value,
+            atkMin: atkMinInput.value,
+            atkMax: atkMaxInput.value,
+            spdMin: spdMinInput.value,
+            spdMax: spdMaxInput.value,
+            useCount: useCountInput.value,
+            maxSlots: maxSlots.value,
+            spotLabel: selectedSpot.value.label,
+            selectedGrades: [...selectedGrades.value],
+            selectedCategories: [...selectedCategories.value],
+            selectableCategoryCount: selectableFruitCategories.length,
+          },
+          sortedResults: sortedResults.value,
+          sortKey: sortKey.value,
+          sortOrder: sortOrder.value,
+        });
+      } catch (err) {
+        console.error("画像出力エラー:", err);
+        imageExportError.value = "画像の生成・保存に失敗しました。";
+      } finally {
+        isExportingImage.value = false;
+      }
+    };
+
     return {
       spotOptions,
       fruitGrades,
@@ -501,6 +550,7 @@ createApp({
       maxHpInputValue,
       maxAtkInputValue,
       maxSpdInputValue,
+      imageExportFixedLimit,
       baseHpInput,
       baseAtkInput,
       baseSpdInput,
@@ -551,6 +601,9 @@ createApp({
       isCalculating,
       hasSearched,
       errorMessage,
+      isExportingImage,
+      imageExportError,
+      exportResultImage,
       resultSection,
       pcScrollContainer,
       mobileScrollContainer,
