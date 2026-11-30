@@ -8,9 +8,9 @@ import type { Plugin } from "vite";
 import {
   headSiteConfig,
   pagesHeadConfig,
-  type PageKey,
   type PageHeadConfig,
 } from "./head-config";
+import type { PageKey } from "./site-config";
 
 function escapeAttr(str: string): string {
   return String(str)

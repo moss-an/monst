@@ -5,8 +5,6 @@
 
 import { siteConfig, type PageKey, type SiteConfig } from "./site-config";
 
-export type { PageKey, SiteConfig };
-
 export interface HeadSiteConfig extends SiteConfig {
   commonHeadTags: string[];
 }
