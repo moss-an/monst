@@ -1,6 +1,6 @@
 /**
  * @file head-config.ts
- * @description 各ページのSEOメタ情報・共通/追加headタグ定義
+ * @description 各ページのheadタグ定義
  */
 
 import { siteConfig, type PageKey, type SiteConfig } from "./site-config";

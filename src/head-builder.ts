@@ -1,6 +1,6 @@
 /**
  * @file head-builder.ts
- * @description ビルド時に各HTMLの<head>へSEO基本タグと共通/個別headタグ（{prefix}置換付き）を注入するViteプラグイン
+ * @description ビルド時に各HTMLにheadタグを注入するViteプラグイン
  */
 
 import { relative } from "path";
