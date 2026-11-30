@@ -208,13 +208,14 @@ export async function exportRankResultImage(
   const monoFont =
     "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
+  // UI側の入力表示（ランク・秒数はカンマなし、経験値・周回数・日数はカンマあり）に揃える
   const curRankLabel =
     data.currentRank.trim() !== ""
-      ? `ランク ${Number(data.currentRank).toLocaleString()}`
+      ? `ランク ${Number(data.currentRank).toString()}`
       : "未指定";
   const tgtRankLabel =
     data.targetRank.trim() !== ""
-      ? `ランク ${Number(data.targetRank).toLocaleString()}`
+      ? `ランク ${Number(data.targetRank).toString()}`
       : "未指定";
 
   const customMultText =
@@ -235,7 +236,7 @@ export async function exportRankResultImage(
     },
     {
       label: "区間テーブル終端",
-      value: `ランク ${data.fallbackStartRank.toLocaleString()} 以降 ${data.fallbackEffectiveExp.toLocaleString()} Exp/rank`,
+      value: `ランク ${data.fallbackStartRank.toString()} 以降 ${data.fallbackEffectiveExp.toLocaleString()} Exp/rank`,
     },
     { label: "リザルト倍率", value: `約${data.baseMultiplier.toFixed(2)}倍` },
     { label: "トータル倍率", value: `約${data.totalMultiplier.toFixed(2)}倍` },
@@ -253,22 +254,21 @@ export async function exportRankResultImage(
     },
     {
       label: "1周の平均時間",
-      value: `${data.clearSec.toLocaleString()}秒（1時間あたり約${data.runsPerHour.toLocaleString()}周）`,
+      value: `${data.clearSec.toString()}秒（1時間あたり約${data.runsPerHour.toLocaleString()}周）`,
     },
   ];
 
-  const scheduleRows: { label: string; value: string }[] = data.hasSchedule
-    ? [
-        {
-          label: "対象期間・日数",
-          value: `${data.fromDate || "未指定"} 〜 ${data.toDate || "未指定"}（${data.scheduleDaysCount.toLocaleString()}日）`,
-        },
-        {
-          label: "1日の必要量",
-          value: `${data.dailyRequiredRuns.toLocaleString()} 周/日 ／ 約 ${formatTimeText(data.dailyTimeResult, "/日")}`,
-        },
-      ]
-    : [];
+  const scheduleMetaText = `対象日数: ${data.scheduleDaysCount.toLocaleString()}日（${data.fromDate || "未指定"} 〜 ${data.toDate || "未指定"}）`;
+  const scheduleCards = [
+    {
+      title: "1日の必要周回数",
+      main: `${data.dailyRequiredRuns.toLocaleString()} 周/日`,
+    },
+    {
+      title: "1日の必要周回時間",
+      main: formatTimeText(data.dailyTimeResult, "/日"),
+    },
+  ];
 
   const labelColWidth = 190;
   const valueMaxWidth = innerWidth - labelColWidth - 32;
@@ -280,20 +280,25 @@ export async function exportRankResultImage(
     valueMaxWidth,
     fontFamily,
   );
-  const measuredSchedule = measureRows(
-    ctx,
-    scheduleRows,
-    labelColWidth,
-    valueMaxWidth,
-    fontFamily,
-  );
 
   const summaryGridHeight = 96;
   const settingBoxHeight =
     44 + measuredSettings.reduce((acc, r) => acc + r.rowHeight, 0) + 14;
+
+  const scheduleInnerWidth = innerWidth - 32;
+  const scheduleCardGap = 14;
+  const scheduleCardWidth = (scheduleInnerWidth - scheduleCardGap) / 2;
+  const scheduleCardHeight = 82;
+  const scheduleWarningHeight = data.isDailyTimeExceeding24Hours ? 54 : 0;
   const scheduleBoxHeight = data.hasSchedule
-    ? 44 + measuredSchedule.reduce((acc, r) => acc + r.rowHeight, 0) + 14
+    ? 44 +
+      26 +
+      10 +
+      scheduleCardHeight +
+      (data.isDailyTimeExceeding24Hours ? 12 + scheduleWarningHeight : 0) +
+      16
     : 0;
+
   const footerHeight = 28;
 
   const totalHeight =
@@ -406,8 +411,8 @@ export async function exportRankResultImage(
 
   cursorY += settingBoxHeight + 18;
 
-  // 周回ペース計画カード（開かれている場合のみ）
-  if (data.hasSchedule && measuredSchedule.length > 0) {
+  // 周回ペース計画カード（開かれている場合のみ、UIと同じカード表示）
+  if (data.hasSchedule) {
     drawRoundedRect(ctx, padding, cursorY, innerWidth, scheduleBoxHeight, 12);
     ctx.fillStyle = "#1e293b";
     ctx.fill();
@@ -420,16 +425,107 @@ export async function exportRankResultImage(
     ctx.textAlign = "left";
     ctx.fillText("周回ペース計画", padding + 16, cursorY + 13);
 
-    drawCardRows(
-      ctx,
-      measuredSchedule,
-      padding,
-      cursorY + 42,
-      innerWidth,
-      labelColWidth,
-      fontFamily,
-      monoFont,
-    );
+    const panelX = padding + 16;
+    const panelY = cursorY + 42;
+    const panelHeight = scheduleBoxHeight - 56;
+    drawRoundedRect(ctx, panelX, panelY, scheduleInnerWidth, panelHeight, 10);
+    ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#334155";
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = `500 12.5px ${fontFamily}`;
+    ctx.textAlign = "left";
+    ctx.fillText(scheduleMetaText, panelX + 14, panelY + 11);
+
+    ctx.strokeStyle = "rgba(51, 65, 85, 0.7)";
+    ctx.beginPath();
+    ctx.moveTo(panelX + 14, panelY + 32);
+    ctx.lineTo(panelX + scheduleInnerWidth - 14, panelY + 32);
+    ctx.stroke();
+
+    const cardsStartY = panelY + 40;
+    scheduleCards.forEach((sc, idx) => {
+      const scX = panelX + 14 + idx * (scheduleCardWidth + scheduleCardGap);
+      const effectiveCardW = (scheduleInnerWidth - 28 - scheduleCardGap) / 2;
+      const actualX = panelX + 14 + idx * (effectiveCardW + scheduleCardGap);
+
+      drawRoundedRect(
+        ctx,
+        actualX,
+        cardsStartY,
+        effectiveCardW,
+        scheduleCardHeight,
+        10,
+      );
+      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#334155";
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = `500 12px ${fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.fillText(sc.title, actualX + effectiveCardW / 2, cardsStartY + 14);
+
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = `bold 17px ${monoFont}`;
+      const wrappedSc = wrapCanvasText(ctx, sc.main, effectiveCardW - 16);
+      if (wrappedSc.length === 1) {
+        ctx.fillText(
+          wrappedSc[0],
+          actualX + effectiveCardW / 2,
+          cardsStartY + 42,
+        );
+      } else {
+        ctx.font = `bold 14px ${monoFont}`;
+        wrappedSc.slice(0, 2).forEach((line, lIdx) => {
+          ctx.fillText(
+            line,
+            actualX + effectiveCardW / 2,
+            cardsStartY + 36 + lIdx * 19,
+          );
+        });
+      }
+    });
+
+    if (data.isDailyTimeExceeding24Hours) {
+      const warnY = cardsStartY + scheduleCardHeight + 12;
+      const warnW = scheduleInnerWidth - 28;
+      drawRoundedRect(
+        ctx,
+        panelX + 14,
+        warnY,
+        warnW,
+        scheduleWarningHeight,
+        10,
+      );
+      ctx.fillStyle = "rgba(69, 10, 10, 0.65)";
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = `bold 12px ${fontFamily}`;
+      ctx.textAlign = "left";
+      ctx.fillText(
+        "⚠️ 警告: 1日の必要周回時間が24時間を超えています。",
+        panelX + 26,
+        warnY + 11,
+      );
+
+      ctx.fillStyle = "rgba(252, 165, 165, 0.9)";
+      ctx.font = `500 11.5px ${fontFamily}`;
+      ctx.fillText(
+        "現実的に不可能なスケジュールです。期間を長めに設定するなど、再調整してください。",
+        panelX + 26,
+        warnY + 30,
+      );
+    }
   }
 
   // フッター
