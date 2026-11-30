@@ -2,9 +2,9 @@ name: Deploy to GitHub Pages
 
 # NOTE: 配信基盤を別環境へ移行したため、GitHub Actions での自動デプロイを停止中
 #
-on:
-  push:
-    branches: ["main"]
+# on:
+#   push:
+#     branches: ["main"]
 
 permissions:
   contents: read
