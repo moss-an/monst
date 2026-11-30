@@ -8,7 +8,10 @@ import * as CONSTANTS from "./constants";
 import * as FRUITS from "./fruits";
 import * as SPOTS from "./spots";
 import * as Logic from "./logic";
-import { exportSearchResultImage } from "./image-export";
+import {
+  exportSearchResultImage,
+  ExportConditionSummaryInput,
+} from "./image-export";
 
 type SortKey = "fruitCount" | "finalHp" | "finalAtk" | "finalSpd";
 type SortOrder = "asc" | "desc";
@@ -31,7 +34,7 @@ createApp({
     const maxSpdDecDigits = CONSTANTS.MAX_SPD_DEC_DIGITS;
     const minUseCountValue = CONSTANTS.MIN_USE_COUNT_VALUE;
     const maxUseCountValue = CONSTANTS.MAX_USE_COUNT_VALUE;
-    const imageExportFixedLimit = CONSTANTS.IMAGE_EXPORT_FIXED_LIMIT;
+    const imageExportMaxLimit = CONSTANTS.IMAGE_EXPORT_MAX_LIMIT;
 
     const baseHpInput = ref<string>(CONSTANTS.DEFAULT_BASE_HP_STR);
     const baseAtkInput = ref<string>(CONSTANTS.DEFAULT_BASE_ATK_STR);
@@ -64,12 +67,17 @@ createApp({
     });
 
     const rawResults = ref<Logic.FruitCombinationResult[]>([]);
+    const searchedConditionSnapshot = ref<ExportConditionSummaryInput | null>(
+      null,
+    );
     const isCalculating = ref<boolean>(false);
     const hasSearched = ref<boolean>(false);
     const errorMessage = ref<string | null>(null);
 
     const isExportingImage = ref<boolean>(false);
+    const isExportSuccess = ref<boolean>(false);
     const imageExportError = ref<string | null>(null);
+    let exportSuccessTimer: ReturnType<typeof setTimeout> | null = null;
 
     const sortKey = ref<SortKey>("fruitCount");
     const sortOrder = ref<SortOrder>("asc");
@@ -390,11 +398,32 @@ createApp({
       );
     };
 
+    const buildCurrentConditionSnapshot = (): ExportConditionSummaryInput => ({
+      baseHp: baseHpInput.value,
+      baseAtk: baseAtkInput.value,
+      baseSpd: baseSpdInput.value,
+      hpMin: hpMinInput.value,
+      hpMax: hpMaxInput.value,
+      atkMin: atkMinInput.value,
+      atkMax: atkMaxInput.value,
+      spdMin: spdMinInput.value,
+      spdMax: spdMaxInput.value,
+      useCount: useCountInput.value,
+      maxSlots: maxSlots.value,
+      spotLabel: selectedSpot.value.label,
+      selectedGrades: [...selectedGrades.value],
+      selectedCategories: [...selectedCategories.value],
+      allSelectableCategories: selectableFruitCategories.map((c) => c.name),
+    });
+
     const executeSearch = (): void => {
       if (isCalculating.value || hasValidationError.value) return;
       isCalculating.value = true;
       errorMessage.value = null;
       imageExportError.value = null;
+      isExportSuccess.value = false;
+
+      const snapshot = buildCurrentConditionSnapshot();
 
       setTimeout(() => {
         try {
@@ -417,6 +446,7 @@ createApp({
 
           const results = Logic.findMatchingCombinations(condition);
           rawResults.value = results;
+          searchedConditionSnapshot.value = snapshot;
         } catch (err: any) {
           if (err instanceof Logic.InvalidConditionError) {
             errorMessage.value = err.message;
@@ -475,9 +505,14 @@ createApp({
       return sortedResults.value.slice(start, start + pageSize.value);
     });
 
+    const displayRangeStart = computed<number>(() => {
+      if (totalCount.value === 0) return 0;
+      return (currentPage.value - 1) * pageSize.value + 1;
+    });
+
     const displayRangeText = computed<string>(() => {
       if (totalCount.value === 0) return "0件";
-      const start = (currentPage.value - 1) * pageSize.value + 1;
+      const start = displayRangeStart.value;
       const end = Math.min(
         currentPage.value * pageSize.value,
         totalCount.value,
@@ -508,7 +543,8 @@ createApp({
       if (
         isExportingImage.value ||
         !hasSearched.value ||
-        totalCount.value === 0
+        totalCount.value === 0 ||
+        paginatedResults.value.length === 0
       ) {
         return;
       }
@@ -517,28 +553,25 @@ createApp({
       imageExportError.value = null;
 
       try {
-        await exportSearchResultImage({
-          condition: {
-            baseHp: baseHpInput.value,
-            baseAtk: baseAtkInput.value,
-            baseSpd: baseSpdInput.value,
-            hpMin: hpMinInput.value,
-            hpMax: hpMaxInput.value,
-            atkMin: atkMinInput.value,
-            atkMax: atkMaxInput.value,
-            spdMin: spdMinInput.value,
-            spdMax: spdMaxInput.value,
-            useCount: useCountInput.value,
-            maxSlots: maxSlots.value,
-            spotLabel: selectedSpot.value.label,
-            selectedGrades: [...selectedGrades.value],
-            selectedCategories: [...selectedCategories.value],
-            selectableCategoryCount: selectableFruitCategories.length,
-          },
-          sortedResults: sortedResults.value,
+        const conditionSnapshot =
+          searchedConditionSnapshot.value ?? buildCurrentConditionSnapshot();
+
+        const completed = await exportSearchResultImage({
+          condition: conditionSnapshot,
+          targetResults: paginatedResults.value,
+          totalCount: totalCount.value,
+          rangeStart: displayRangeStart.value,
           sortKey: sortKey.value,
           sortOrder: sortOrder.value,
         });
+
+        if (completed) {
+          isExportSuccess.value = true;
+          if (exportSuccessTimer) clearTimeout(exportSuccessTimer);
+          exportSuccessTimer = setTimeout(() => {
+            isExportSuccess.value = false;
+          }, CONSTANTS.IMAGE_EXPORT_SUCCESS_DURATION_MS);
+        }
       } catch (err) {
         console.error("画像出力エラー:", err);
         imageExportError.value = CONSTANTS.ERROR_MSG_IMAGE_EXPORT_FAILED;
@@ -559,7 +592,7 @@ createApp({
       maxSpdInputValue,
       minUseCountValue,
       maxUseCountValue,
-      imageExportFixedLimit,
+      imageExportMaxLimit,
       baseHpInput,
       baseAtkInput,
       baseSpdInput,
@@ -611,6 +644,7 @@ createApp({
       hasSearched,
       errorMessage,
       isExportingImage,
+      isExportSuccess,
       imageExportError,
       exportResultImage,
       resultSection,

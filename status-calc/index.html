@@ -519,12 +519,12 @@
           ref="resultSection"
           class="bg-slate-800 p-4 sm:p-5 rounded-xl border border-slate-700 space-y-4"
         >
-          <div
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700 pb-3"
-          >
-            <div class="space-y-1.5">
+          <div class="border-b border-slate-700 pb-3 space-y-2.5">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
               <div
-                class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2"
+                class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5"
               >
                 <h2 class="text-lg font-semibold text-amber-300">
                   検索結果：
@@ -535,89 +535,108 @@
                 </h2>
                 <div
                   v-if="hasSearched && !isCalculating && !errorMessage && totalCount > 0"
+                  class="flex flex-col sm:flex-row sm:items-center gap-1.5"
                 >
                   <button
                     type="button"
                     @click="exportResultImage"
                     :disabled="isExportingImage"
-                    class="h-8 shrink-0 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-700 text-slate-300 hover:text-amber-200 border border-slate-600/80 hover:border-amber-400/40 font-medium text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    :class="
+                      isExportSuccess
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60'
+                        : 'bg-slate-900/80 hover:bg-slate-700 text-slate-300 hover:text-amber-200 border-slate-600/80 hover:border-amber-400/40'
+                    "
+                    class="h-10 sm:h-8 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-2.5 rounded-lg border font-medium text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <span aria-hidden="true">🖼️</span>
-                    <span
-                      >{{ isExportingImage ? '画像生成中...' :
-                      `画像を保存（上位${imageExportFixedLimit}件）` }}</span
+                    <span aria-hidden="true"
+                      >{{ isExportSuccess ? '✓' : '🖼️' }}</span
                     >
+                    <span
+                      >{{ isExportingImage ? '画像生成中...' : isExportSuccess ?
+                      '保存しました' :
+                      `現在表示中の結果を保存（最大${imageExportMaxLimit}件）`
+                      }}</span
+                    >
+                  </button>
+                  <span
+                    v-if="paginatedResults.length > imageExportMaxLimit"
+                    class="text-[11px] text-slate-400 text-right sm:text-left"
+                  >
+                    ※ 表示中の先頭{{ imageExportMaxLimit }}件まで保存されます
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="flex flex-wrap items-center gap-2 text-xs pt-0.5 sm:pt-0"
+              >
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400">表示件数:</span>
+                  <select
+                    id="result-page-size"
+                    aria-label="表示件数"
+                    v-model.number="pageSize"
+                    class="h-9 sm:h-8 bg-slate-900 border border-slate-700 rounded px-2 text-base sm:text-sm text-slate-200"
+                  >
+                    <option
+                      v-for="size in pageSizeOptions"
+                      :key="size"
+                      :value="size"
+                    >
+                      {{ size }}件
+                    </option>
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400">並び替え:</span>
+                  <button
+                    type="button"
+                    @click="changeSort('fruitCount')"
+                    :class="sortKey === 'fruitCount' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
+                    class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
+                  >
+                    実の個数 {{ sortKey === 'fruitCount' ? (sortOrder === 'asc'
+                    ? '▲' : '▼') : '' }}
+                  </button>
+                  <button
+                    type="button"
+                    @click="changeSort('finalHp')"
+                    :class="sortKey === 'finalHp' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
+                    class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
+                  >
+                    HP {{ sortKey === 'finalHp' ? (sortOrder === 'asc' ? '▲' :
+                    '▼') : '' }}
+                  </button>
+                  <button
+                    type="button"
+                    @click="changeSort('finalAtk')"
+                    :class="sortKey === 'finalAtk' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
+                    class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
+                  >
+                    攻撃力 {{ sortKey === 'finalAtk' ? (sortOrder === 'asc' ?
+                    '▲' : '▼') : '' }}
+                  </button>
+                  <button
+                    type="button"
+                    @click="changeSort('finalSpd')"
+                    :class="sortKey === 'finalSpd' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
+                    class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
+                  >
+                    スピード {{ sortKey === 'finalSpd' ? (sortOrder === 'asc' ?
+                    '▲' : '▼') : '' }}
                   </button>
                 </div>
               </div>
-              <p
-                v-if="hasSearched && totalCount > 0"
-                class="text-xs text-slate-400 mt-0.5"
-              >
-                {{ displayRangeText }} を表示中（全 {{
-                totalPages.toLocaleString() }} ページ）
-              </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <div class="flex items-center gap-1">
-                <span class="text-slate-400">表示件数:</span>
-                <select
-                  id="result-page-size"
-                  aria-label="表示件数"
-                  v-model.number="pageSize"
-                  class="h-9 sm:h-8 bg-slate-900 border border-slate-700 rounded px-2 text-base sm:text-sm text-slate-200"
-                >
-                  <option
-                    v-for="size in pageSizeOptions"
-                    :key="size"
-                    :value="size"
-                  >
-                    {{ size }}件
-                  </option>
-                </select>
-              </div>
-
-              <div class="flex items-center gap-1">
-                <span class="text-slate-400">並び替え:</span>
-                <button
-                  type="button"
-                  @click="changeSort('fruitCount')"
-                  :class="sortKey === 'fruitCount' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
-                  class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
-                >
-                  実の個数 {{ sortKey === 'fruitCount' ? (sortOrder === 'asc' ?
-                  '▲' : '▼') : '' }}
-                </button>
-                <button
-                  type="button"
-                  @click="changeSort('finalHp')"
-                  :class="sortKey === 'finalHp' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
-                  class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
-                >
-                  HP {{ sortKey === 'finalHp' ? (sortOrder === 'asc' ? '▲' :
-                  '▼') : '' }}
-                </button>
-                <button
-                  type="button"
-                  @click="changeSort('finalAtk')"
-                  :class="sortKey === 'finalAtk' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
-                  class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
-                >
-                  攻撃力 {{ sortKey === 'finalAtk' ? (sortOrder === 'asc' ? '▲'
-                  : '▼') : '' }}
-                </button>
-                <button
-                  type="button"
-                  @click="changeSort('finalSpd')"
-                  :class="sortKey === 'finalSpd' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-900 text-slate-400 border-slate-700'"
-                  class="h-9 sm:h-8 inline-flex items-center px-2 rounded border transition"
-                >
-                  スピード {{ sortKey === 'finalSpd' ? (sortOrder === 'asc' ?
-                  '▲' : '▼') : '' }}
-                </button>
-              </div>
-            </div>
+            <p
+              v-if="hasSearched && totalCount > 0"
+              class="text-xs text-slate-400"
+            >
+              {{ displayRangeText }} を表示中（全 {{ totalPages.toLocaleString()
+              }} ページ）
+            </p>
           </div>
 
           <p
