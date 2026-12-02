@@ -123,9 +123,7 @@ createApp({
 
     const selectMonster = (item: MonsterSearchItem): void => {
       selectedMonster.value = item;
-      monsterQuery.value = item.subLabel
-        ? `${item.name}（${item.subLabel}）`
-        : item.name;
+      monsterQuery.value = item.name;
       isMonsterDropdownOpen.value = false;
       monsterSearchError.value = null;
 

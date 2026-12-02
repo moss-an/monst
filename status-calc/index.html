@@ -65,7 +65,7 @@
                 <span v-if="selectedMonster.subLabel" class="text-slate-400"
                   >（{{ selectedMonster.subLabel }}）</span
                 >
-                — HP {{ selectedMonster.baseHp }} / 攻撃 {{
+                — HP {{ selectedMonster.baseHp }} / 攻撃力 {{
                 selectedMonster.baseAtk }} / スピード {{ selectedMonster.baseSpd
                 }}
               </p>
@@ -92,9 +92,15 @@
                   class="w-full text-left px-3 py-2 hover:bg-slate-800 transition flex flex-col gap-0.5"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-100"
-                      >{{ item.name }}</span
-                    >
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span
+                        class="text-[11px] font-mono text-slate-400 shrink-0"
+                        >No.{{ item.id }}</span
+                      >
+                      <span class="text-sm font-medium text-slate-100 truncate"
+                        >{{ item.name }}</span
+                      >
+                    </div>
                     <span
                       v-if="item.subLabel"
                       class="text-[11px] text-amber-300/90 shrink-0"
@@ -102,8 +108,8 @@
                     >
                   </div>
                   <div class="text-[11px] font-mono text-slate-400">
-                    HP {{ item.baseHp }} / 攻撃 {{ item.baseAtk }} / 速 {{
-                    item.baseSpd }}
+                    HP {{ item.baseHp }} / 攻撃力 {{ item.baseAtk }} / スピード
+                    {{ item.baseSpd }}
                   </div>
                 </button>
               </div>
