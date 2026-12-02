@@ -132,7 +132,7 @@ docker compose -f docker-compose.font-subset.yml up --build
 
 - **`ENABLE_DYNAMIC_FEATURES="true"`**:
   動的機能を有効化してビルドします。
-- **未指定 / `ENABLE_DYNAMIC_FEATURES="false"`**:
+- **`ENABLE_DYNAMIC_FEATURES="false"`**:
   動的機能を無効化してビルドします。GitHub Pages などの静的配信環境向けです。
 
 ## CI/CD

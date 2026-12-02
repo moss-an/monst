@@ -1,18 +1,10 @@
-# Cloudflare Worker (`worker/`)
+# API・サーバーサイド処理用ディレクトリ
 
-Cloudflare Workers のエントリポイントとサーバーサイド処理（API・DB 連携）を配置するディレクトリです。
+Cloudflare Workers を使った API 処理や静的アセットの配信を行うディレクトリです。
 
-静的アセット（`dist/`）の配信と API 処理を役割ごとに分離しやすい構成で管理します。
+- `index.ts`: リクエストの振り分けと静的アセット（`dist/`）の配信を行うエントリポイントです。
+- `routes/`: エンドポイントごとの処理を分割して配置するディレクトリです。
 
-> ※ GitHub Pages などの静的ホスティング環境では Worker/D1 が実行されないため、API 機能は Cloudflare Workers 環境でのみ有効です。
+## GitHub Pages 運用時の注意
 
-## 役割分担と構成方針
-
-エンドポイントが増えても肥大化しないよう、入口（ルーティング・静的アセットへのフォールバック）と機能ごとの処理・データアクセスを分けて管理します。
-
-```text
-monst/worker/
-├── index.ts    # エントリポイント（リクエスト振り分け・静的アセット配信）
-├── routes/     # エンドポイントごとのハンドラ（追加時にここへ分割）
-└── README.md   # 本ドキュメント
-```
+GitHub Pages などの静的ホスティング環境では Cloudflare Workers / D1 が動作しないため、API 機能は Cloudflare Workers 環境でのみ有効です。
