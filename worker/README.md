@@ -4,7 +4,7 @@ Cloudflare Workers のエントリポイントとサーバーサイド処理（A
 
 静的アセット（`dist/`）の配信と API 処理を役割ごとに分離しやすい構成で管理します。
 
-> ※ GitHub Pages などの静的ホスティング環境では Worker／D1 が実行されないため、API 機能は Cloudflare Workers 環境でのみ有効です。
+> ※ GitHub Pages などの静的ホスティング環境では Worker/D1 が実行されないため、API 機能は Cloudflare Workers 環境でのみ有効です。
 
 ## 役割分担と構成方針
 
