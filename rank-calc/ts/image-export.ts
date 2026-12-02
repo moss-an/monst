@@ -5,6 +5,7 @@
 
 import * as CONSTANTS from "./constants";
 import * as Logic from "./logic";
+import { siteConfig } from "../../src/site-config";
 
 export interface ExportRankSummaryInput {
   currentRank: string;
@@ -529,6 +530,14 @@ export async function exportRankResultImage(
 
   // フッター
   ctx.fillStyle = "#64748b";
+  ctx.font = `500 11px ${fontFamily}`;
+  ctx.textAlign = "left";
+  ctx.fillText(
+    `${siteConfig.siteName}  (${siteConfig.siteUrl})`,
+    padding,
+    totalHeight - 20,
+  );
+
   ctx.font = `11px ${monoFont}`;
   ctx.textAlign = "right";
   ctx.fillText(
