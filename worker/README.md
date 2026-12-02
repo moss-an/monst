@@ -16,17 +16,3 @@ monst/worker/
 ├── routes/     # エンドポイントごとのハンドラ（追加時にここへ分割）
 └── README.md   # 本ドキュメント
 ```
-
-## 開発・確認方法
-
-ローカルで Worker を起動する場合は、プロジェクトルートで以下を実行します（`wrangler.jsonc` の設定・D1 バインディングを参照します）。
-
-```bash
-npm run dev:worker
-```
-
-型チェックは `tsconfig.worker.json` を含めて以下で確認できます。
-
-```bash
-npm run typecheck
-```
