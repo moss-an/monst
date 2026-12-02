@@ -1,21 +1,21 @@
 # Cloudflare Worker (`worker/`)
 
-Cloudflare Workers のエントリポイントを配置するディレクトリです。静的アセット（`dist/`）の配信に加えて、サーバーサイドの API エンドポイントを提供します。
+Cloudflare Workers のエントリポイントとサーバーサイド処理（API・DB 連携）を配置するディレクトリです。
 
-## ファイル構成
+静的アセット（`dist/`）の配信と API 処理を役割ごとに分離しやすい構成で管理します。
+
+> ※ GitHub Pages などの静的ホスティング環境では Worker／D1 が実行されないため、API 機能は Cloudflare Workers 環境でのみ有効です。
+
+## 役割分担と構成方針
+
+エンドポイントが増えても肥大化しないよう、入口（ルーティング・静的アセットへのフォールバック）と機能ごとの処理・データアクセスを分けて管理します。
 
 ```text
 monst/worker/
-├── index.ts    # Worker エントリポイント（/api/monsters と静的アセット配信）
+├── index.ts    # エントリポイント（リクエスト振り分け・静的アセット配信）
+├── routes/     # エンドポイントごとのハンドラ（追加時にここへ分割）
 └── README.md   # 本ドキュメント
 ```
-
-## エンドポイント・バインディング
-
-- **`GET /api/monsters?q=<検索語>`**:
-  Cloudflare D1（バインディング `monst_db`、データベース名 `monst-db`）の `monsters` テーブルから `name` または `sub_label` に部分一致するモンスターを最大 20 件検索し、JSON（`{ items }`）で返却します。検索語が空の場合は `{ items: [] }` を返します。
-- **`/api/monsters` 以外のパス**:
-  `env.ASSETS.fetch(request)` により `dist/` 配下の静的アセットへフォールバックします。
 
 ## 開発・確認方法
 
