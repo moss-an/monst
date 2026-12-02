@@ -21,7 +21,14 @@ htmlFiles.forEach((file) => {
   input[key] = resolve(__dirname, file);
 });
 
+const enableDynamicFeatures =
+  process.env.ENABLE_DYNAMIC_FEATURES === "true" ||
+  process.env.VITE_ENABLE_DYNAMIC_FEATURES === "true";
+
 export default defineConfig({
+  define: {
+    __ENABLE_DYNAMIC_FEATURES__: JSON.stringify(enableDynamicFeatures),
+  },
   base: "./",
   plugins: [vue(), tailwindcss(), createSeoHeadPlugin()],
   resolve: {

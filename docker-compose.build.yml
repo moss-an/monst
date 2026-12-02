@@ -3,6 +3,8 @@ services:
   builder:
     build: .
     image: monst-build
+    environment:
+      ENABLE_DYNAMIC_FEATURES: "false" # 動的機能の有効/無効
     volumes:
       - ./dist:/app/dist
     command: npm run build

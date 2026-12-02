@@ -5,6 +5,8 @@ services:
     image: monst-dev
     ports:
       - "5173:5173"
+    environment:
+      ENABLE_DYNAMIC_FEATURES: "false" # 動的機能の有効/無効
     volumes:
       - .:/app
       - /app/node_modules

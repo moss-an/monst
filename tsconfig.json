@@ -16,5 +16,6 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client"]
   },
-  "include": ["**/*.ts"] // すべてのtsファイルを指定
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist", "worker"]
 }
