@@ -66,8 +66,8 @@
                   >（{{ selectedMonster.subLabel }}）</span
                 >
                 — HP {{ selectedMonster.baseHp }} / 攻撃力 {{
-                selectedMonster.baseAtk }} / スピード {{ selectedMonster.baseSpd
-                }}
+                selectedMonster.baseAtk }} / スピード {{
+                selectedMonster.baseSpd.toFixed(2) }}
               </p>
 
               <p v-if="monsterSearchError" class="text-xs text-rose-400">
@@ -109,7 +109,7 @@
                   </div>
                   <div class="text-[11px] font-mono text-slate-400">
                     HP {{ item.baseHp }} / 攻撃力 {{ item.baseAtk }} / スピード
-                    {{ item.baseSpd }}
+                    {{ item.baseSpd.toFixed(2) }}
                   </div>
                 </button>
               </div>

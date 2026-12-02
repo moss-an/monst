@@ -129,7 +129,7 @@ createApp({
 
       baseHpInput.value = sanitizeHpString(String(Math.round(item.baseHp)));
       baseAtkInput.value = sanitizeAtkString(String(Math.round(item.baseAtk)));
-      baseSpdInput.value = sanitizeSpdString(String(item.baseSpd));
+      baseSpdInput.value = sanitizeSpdString(item.baseSpd.toFixed(2));
     };
 
     const clearSelectedMonster = (): void => {
