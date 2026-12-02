@@ -14,12 +14,13 @@ Cloudflare Workers（Static Assets）上で公開されている、マルチペ�
 
 主な構成は以下のようになっています。各種ツールの説明はそれぞれの `README.md` をご覧ください。
 
-```
+```text
 monst/
 ├── index.html                      # トップページのエントリーポイント
 ├── rank-calc/                      # ランク上げ計算ツール
 ├── score-calc/                     # スコア計算ツール
 ├── status-calc/                    # ステータス計算ツール
+├── worker/                         # Cloudflare Worker エントリ・API
 ├── public/
 │   └── fonts/                      # 配信用Webフォント
 ├── src/
@@ -124,6 +125,15 @@ docker compose -f docker-compose.font-subset.yml up --build
 `vite.config.mts` では `fast-glob` を使用して、リポジトリ内のすべての `index.html`（ルート直下および各サブディレクトリ内）を自動的に検出し、ビルドのエントリーポイント（`rollupOptions.input`）として登録する設定になっています。
 
 新しいツールやサブページを追加する際は、新規ディレクトリを作成してその中に `index.html` を配置するだけで自動的にビルド対象に含まれるため、`vite.config.mts` を手動で書き換える必要はありません。
+
+## ビルドフラグの設定
+
+フロントエンドの動的機能は、Vite のビルド時環境変数 `ENABLE_DYNAMIC_FEATURES` によって制御されます。
+
+- **`ENABLE_DYNAMIC_FEATURES="true"`**:
+  動的機能を有効化してビルドします。
+- **未指定 / `ENABLE_DYNAMIC_FEATURES="false"`**:
+  動的機能を無効化してビルドします。GitHub Pages などの静的配信環境向けです。
 
 ## CI/CD
 
