@@ -2,7 +2,7 @@
 
 モンスターストライク（モンスト）関連の各種ツールを管理するリポジトリです。
 
-Cloudflare Workers（Static Assets）上で公開されている、マルチページ構成のWebアプリケーションです。
+Cloudflare Workers 上で公開されている、マルチページ構成のWebアプリケーションです。
 
 ## 免責事項
 
@@ -20,7 +20,7 @@ monst/
 ├── rank-calc/                      # ランク上げ計算ツール
 ├── score-calc/                     # スコア計算ツール
 ├── status-calc/                    # ステータス計算ツール
-├── worker/                         # Cloudflare Worker エントリ・API
+├── worker/                         # Cloudflare Workers エントリ・API
 ├── public/
 │   └── fonts/                      # 配信用Webフォント
 ├── src/
