@@ -76,7 +76,7 @@
 
               <div
                 v-if="isMonsterDropdownOpen && !monsterSearchError"
-                class="bg-slate-900 border border-slate-700 rounded-lg max-h-60 overflow-y-auto divide-y divide-slate-800 shadow-xl"
+                class="bg-slate-900 border border-slate-700 rounded-lg max-h-60 overflow-y-auto p-1.5 space-y-1 shadow-xl"
               >
                 <div
                   v-if="monsterResults.length === 0 && !isSearchingMonsters"
@@ -89,7 +89,7 @@
                   :key="item.id"
                   type="button"
                   @click="selectMonster(item)"
-                  class="w-full text-left px-3 py-2 hover:bg-slate-800 focus-visible:outline-none focus-visible:bg-slate-700/80 transition-colors flex flex-col gap-0.5"
+                  class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-800 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/90 focus-visible:-outline-offset-1 transition-colors flex flex-col gap-0.5"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
