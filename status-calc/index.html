@@ -48,9 +48,9 @@
                   :value="monsterQuery"
                   @input="handleMonsterQueryInput"
                   @focus="() => { if (monsterResults.length > 0 || monsterSearchError) isMonsterDropdownOpen = true; }"
-                  placeholder="例: ルシファー、マサムネ..."
+                  placeholder="例: ルシファー"
                   autocomplete="off"
-                  class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                  class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-base sm:text-sm text-slate-100"
                 />
                 <span
                   v-if="isSearchingMonsters"
