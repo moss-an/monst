@@ -12,6 +12,7 @@ import {
   exportSearchResultImage,
   ExportConditionSummaryInput,
 } from "./image-export";
+import { searchMonsters, type MonsterSearchItem } from "./monster-api";
 
 type SortKey = "fruitCount" | "finalHp" | "finalAtk" | "finalSpd";
 type SortOrder = "asc" | "desc";
@@ -35,6 +36,119 @@ createApp({
     const minUseCountValue = CONSTANTS.MIN_USE_COUNT_VALUE;
     const maxUseCountValue = CONSTANTS.MAX_USE_COUNT_VALUE;
     const imageExportMaxLimit = CONSTANTS.IMAGE_EXPORT_MAX_LIMIT;
+
+    const isDynamicFeaturesEnabled =
+      typeof __ENABLE_DYNAMIC_FEATURES__ !== "undefined"
+        ? Boolean(__ENABLE_DYNAMIC_FEATURES__)
+        : false;
+
+    const monsterQuery = ref<string>("");
+    const monsterResults = ref<MonsterSearchItem[]>([]);
+    const isSearchingMonsters = ref<boolean>(false);
+    const monsterSearchError = ref<string | null>(null);
+    const selectedMonster = ref<MonsterSearchItem | null>(null);
+    const isMonsterDropdownOpen = ref<boolean>(false);
+
+    let monsterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let monsterAbortController: AbortController | null = null;
+    let monsterRequestSeq = 0;
+
+    const fetchMonsterCandidates = async (rawQuery: string): Promise<void> => {
+      const trimmed = rawQuery.trim();
+      if (!isDynamicFeaturesEnabled || !trimmed) {
+        if (monsterAbortController) {
+          monsterAbortController.abort();
+          monsterAbortController = null;
+        }
+        monsterResults.value = [];
+        monsterSearchError.value = null;
+        isSearchingMonsters.value = false;
+        return;
+      }
+
+      if (monsterAbortController) {
+        monsterAbortController.abort();
+      }
+      const controller = new AbortController();
+      monsterAbortController = controller;
+      const reqId = ++monsterRequestSeq;
+
+      isSearchingMonsters.value = true;
+      monsterSearchError.value = null;
+
+      try {
+        const items = await searchMonsters(trimmed, controller.signal);
+        if (reqId !== monsterRequestSeq) return;
+        monsterResults.value = items;
+        isMonsterDropdownOpen.value = true;
+      } catch (err: unknown) {
+        if (controller.signal.aborted || reqId !== monsterRequestSeq) return;
+        console.error("モンスター検索エラー:", err);
+        monsterResults.value = [];
+        monsterSearchError.value = "モンスター候補の取得に失敗しました。";
+        isMonsterDropdownOpen.value = true;
+      } finally {
+        if (reqId === monsterRequestSeq) {
+          isSearchingMonsters.value = false;
+        }
+      }
+    };
+
+    const handleMonsterQueryInput = (e: Event): void => {
+      const target = e.target as HTMLInputElement;
+      const nextQuery = target.value;
+      monsterQuery.value = nextQuery;
+
+      if (monsterDebounceTimer) {
+        clearTimeout(monsterDebounceTimer);
+        monsterDebounceTimer = null;
+      }
+
+      if (!nextQuery.trim()) {
+        if (monsterAbortController) {
+          monsterAbortController.abort();
+          monsterAbortController = null;
+        }
+        monsterResults.value = [];
+        monsterSearchError.value = null;
+        isSearchingMonsters.value = false;
+        isMonsterDropdownOpen.value = false;
+        return;
+      }
+
+      monsterDebounceTimer = setTimeout(() => {
+        void fetchMonsterCandidates(nextQuery);
+      }, 250);
+    };
+
+    const selectMonster = (item: MonsterSearchItem): void => {
+      selectedMonster.value = item;
+      monsterQuery.value = item.subLabel
+        ? `${item.name}（${item.subLabel}）`
+        : item.name;
+      isMonsterDropdownOpen.value = false;
+      monsterSearchError.value = null;
+
+      baseHpInput.value = sanitizeHpString(String(Math.round(item.baseHp)));
+      baseAtkInput.value = sanitizeAtkString(String(Math.round(item.baseAtk)));
+      baseSpdInput.value = sanitizeSpdString(String(item.baseSpd));
+    };
+
+    const clearSelectedMonster = (): void => {
+      selectedMonster.value = null;
+      monsterQuery.value = "";
+      monsterResults.value = [];
+      monsterSearchError.value = null;
+      isMonsterDropdownOpen.value = false;
+      if (monsterDebounceTimer) {
+        clearTimeout(monsterDebounceTimer);
+        monsterDebounceTimer = null;
+      }
+      if (monsterAbortController) {
+        monsterAbortController.abort();
+        monsterAbortController = null;
+      }
+    };
 
     const baseHpInput = ref<string>(CONSTANTS.DEFAULT_BASE_HP_STR);
     const baseAtkInput = ref<string>(CONSTANTS.DEFAULT_BASE_ATK_STR);
@@ -593,6 +707,16 @@ createApp({
       minUseCountValue,
       maxUseCountValue,
       imageExportMaxLimit,
+      isDynamicFeaturesEnabled,
+      monsterQuery,
+      monsterResults,
+      isSearchingMonsters,
+      monsterSearchError,
+      selectedMonster,
+      isMonsterDropdownOpen,
+      handleMonsterQueryInput,
+      selectMonster,
+      clearSelectedMonster,
       baseHpInput,
       baseAtkInput,
       baseSpdInput,
