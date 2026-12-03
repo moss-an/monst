@@ -689,7 +689,7 @@
                 >
               </button>
 
-              <!-- 短縮URL・クラウド保存（ENABLE_DYNAMIC_FEATURES 有効時のみ表示） -->
+              <!-- 短縮URL・クラウド保存（ENABLE_DYNAMIC_FEATURES 有効時のみ表示・トグル折りたたみ） -->
               <div
                 v-if="isDynamicFeaturesEnabled"
                 class="bg-slate-900/50 rounded-lg border border-slate-700/60 overflow-hidden"
@@ -741,7 +741,7 @@
                       type="text"
                       v-model="shareTitleInput"
                       :maxlength="shareTitleMaxLength"
-                      placeholder="ラベル（任意）"
+                      placeholder="ラベル（任意・例: 〇〇周回用）"
                       class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
                     />
                     <input

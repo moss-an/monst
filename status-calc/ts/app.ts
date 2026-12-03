@@ -196,9 +196,10 @@ createApp({
     } | null>(null);
     const isShareToastVisible = ref<boolean>(false);
     const isShareLoadErrorVisible = ref<boolean>(false);
+    const SHARE_TOAST_DURATION_MS = 4000;
     let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
     let shareToastTimer: ReturnType<typeof setTimeout> | null = null;
-    let shareToastRemainingMs = CONSTANTS.SHARE_RESTORED_TOAST_DURATION_MS;
+    let shareToastRemainingMs = SHARE_TOAST_DURATION_MS;
     let shareToastStartedAt = 0;
 
     const clearShareToastTimer = (): void => {
@@ -223,15 +224,18 @@ createApp({
       }, shareToastRemainingMs);
     };
 
+    const isAnyShareToastVisible = (): boolean =>
+      isShareToastVisible.value || isShareLoadErrorVisible.value;
+
     const pauseShareToastTimer = (): void => {
-      if (!shareToastTimer || !isShareToastVisible.value) return;
+      if (!shareToastTimer || !isAnyShareToastVisible()) return;
       const elapsed = Date.now() - shareToastStartedAt;
       shareToastRemainingMs = Math.max(0, shareToastRemainingMs - elapsed);
       clearShareToastTimer();
     };
 
     const resumeShareToastTimer = (): void => {
-      if (!isShareToastVisible.value || shareToastTimer) return;
+      if (!isAnyShareToastVisible() || shareToastTimer) return;
       if (shareToastRemainingMs <= 0) {
         dismissShareToast();
         return;
@@ -791,7 +795,7 @@ createApp({
             expiresAt: data.expiresAt,
           };
           isShareToastVisible.value = true;
-          startShareToastTimer(CONSTANTS.SHARE_RESTORED_TOAST_DURATION_MS);
+          startShareToastTimer(SHARE_TOAST_DURATION_MS);
           if (!hasValidationError.value) {
             executeSearch();
           }
@@ -802,6 +806,7 @@ createApp({
               ? err.message
               : CONSTANTS.ERROR_MSG_SHARE_LOAD_FAILED;
           isShareLoadErrorVisible.value = true;
+          startShareToastTimer(SHARE_TOAST_DURATION_MS);
         } finally {
           isRestoringShare.value = false;
         }
