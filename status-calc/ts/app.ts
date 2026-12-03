@@ -676,6 +676,10 @@ createApp({
       }
     };
 
+    const clearShareError = (): void => {
+      shareError.value = null;
+    };
+
     const executeSearch = (): void => {
       if (isCalculating.value || hasValidationError.value) return;
       isCalculating.value = true;
@@ -943,6 +947,7 @@ createApp({
       restoredShareMeta,
       createShareLink,
       copySharedUrl,
+      clearShareError,
       totalCount,
       totalPages,
       currentPage,
