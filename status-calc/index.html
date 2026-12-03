@@ -10,32 +10,85 @@
     >
       <header></header>
 
-      <main class="space-y-4 sm:space-y-6">
-        <!-- 共有URLからの復元通知（ENABLE_DYNAMIC_FEATURES 有効時のみ表示） -->
+      <!-- 共有URLからの復元通知トースト（ENABLE_DYNAMIC_FEATURES 有効時のみ表示） -->
+      <transition
+        enter-active-class="transition duration-300 ease-out"
+        enter-from-class="opacity-0 -translate-y-4"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-200 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-4"
+      >
         <div
-          v-if="isDynamicFeaturesEnabled && (isRestoringShare || restoredShareMeta || shareError)"
-          class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm space-y-1.5"
+          v-if="isDynamicFeaturesEnabled && (isRestoringShare || isShareToastVisible || (shareError && isShareLoadErrorVisible))"
+          role="status"
+          aria-live="polite"
+          @mouseenter="pauseShareToastTimer"
+          @mouseleave="resumeShareToastTimer"
+          @touchstart.passive="pauseShareToastTimer"
+          @touchend="resumeShareToastTimer"
+          class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md bg-slate-800/95 backdrop-blur-md border border-slate-600/90 shadow-2xl rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm"
         >
-          <p v-if="isRestoringShare" class="text-amber-300">
-            共有された計算条件を読み込み中...
-          </p>
-          <div v-if="restoredShareMeta" class="space-y-1">
-            <p class="text-emerald-300 font-semibold">
-              共有条件を復元しました
-              <span v-if="restoredShareMeta.title" class="text-slate-100 ml-1.5"
-                >— {{ restoredShareMeta.title }}</span
-              >
-            </p>
-            <p
-              v-if="restoredShareMeta.memo"
-              class="text-slate-300 text-xs whitespace-pre-wrap"
-            >
-              {{ restoredShareMeta.memo }}
-            </p>
-          </div>
-          <p v-if="shareError" class="text-rose-300">{{ shareError }}</p>
-        </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <p v-if="isRestoringShare" class="text-amber-300 font-medium">
+                共有された検索条件を読み込み中...
+              </p>
 
+              <template v-else-if="isShareToastVisible && restoredShareMeta">
+                <p class="text-emerald-300 font-semibold">
+                  検索条件を復元しました
+                </p>
+                <p
+                  v-if="restoredShareMeta.title"
+                  class="text-slate-200 text-xs break-words"
+                >
+                  <span class="text-slate-400">ラベル:</span> {{
+                  restoredShareMeta.title }}
+                </p>
+                <p
+                  v-if="restoredShareMeta.memo"
+                  class="text-slate-200 text-xs whitespace-pre-wrap break-words"
+                >
+                  <span class="text-slate-400">メモ:</span> {{
+                  restoredShareMeta.memo }}
+                </p>
+              </template>
+
+              <p
+                v-else-if="shareError && isShareLoadErrorVisible"
+                class="text-rose-300 break-words leading-relaxed"
+              >
+                {{ shareError }}
+              </p>
+            </div>
+
+            <button
+              v-if="!isRestoringShare"
+              type="button"
+              @click="dismissShareToast"
+              aria-label="通知を閉じる"
+              class="shrink-0 -mr-1 -mt-1 p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700/70 transition cursor-pointer"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </transition>
+
+      <main class="space-y-4 sm:space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <!-- 1. ステータス・許容範囲設定 -->
           <section

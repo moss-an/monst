@@ -193,7 +193,50 @@ createApp({
       memo: string;
       expiresAt: number;
     } | null>(null);
+    const isShareToastVisible = ref<boolean>(false);
+    const isShareLoadErrorVisible = ref<boolean>(false);
     let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+    let shareToastTimer: ReturnType<typeof setTimeout> | null = null;
+    let shareToastRemainingMs = CONSTANTS.SHARE_RESTORED_TOAST_DURATION_MS;
+    let shareToastStartedAt = 0;
+
+    const clearShareToastTimer = (): void => {
+      if (shareToastTimer) {
+        clearTimeout(shareToastTimer);
+        shareToastTimer = null;
+      }
+    };
+
+    const dismissShareToast = (): void => {
+      clearShareToastTimer();
+      isShareToastVisible.value = false;
+      isShareLoadErrorVisible.value = false;
+    };
+
+    const startShareToastTimer = (durationMs: number): void => {
+      clearShareToastTimer();
+      shareToastRemainingMs = Math.max(0, durationMs);
+      shareToastStartedAt = Date.now();
+      shareToastTimer = setTimeout(() => {
+        dismissShareToast();
+      }, shareToastRemainingMs);
+    };
+
+    const pauseShareToastTimer = (): void => {
+      if (!shareToastTimer || !isShareToastVisible.value) return;
+      const elapsed = Date.now() - shareToastStartedAt;
+      shareToastRemainingMs = Math.max(0, shareToastRemainingMs - elapsed);
+      clearShareToastTimer();
+    };
+
+    const resumeShareToastTimer = (): void => {
+      if (!isShareToastVisible.value || shareToastTimer) return;
+      if (shareToastRemainingMs <= 0) {
+        dismissShareToast();
+        return;
+      }
+      startShareToastTimer(shareToastRemainingMs);
+    };
 
     const categorySelectionSummary = computed<string>(() => {
       const total = selectableFruitCategories.length;
@@ -566,7 +609,6 @@ createApp({
       spotId: selectedSpotId.value,
       selectedGrades: [...selectedGrades.value],
       selectedCategories: [...selectedCategories.value],
-      monsterQuery: monsterQuery.value,
     });
 
     const applySharedPayload = (rawPayload: unknown): void => {
@@ -629,10 +671,6 @@ createApp({
           (c): c is FRUITS.FruitCategory =>
             typeof c === "string" && validSet.has(c as FRUITS.FruitCategory),
         );
-      }
-
-      if (typeof p.monsterQuery === "string") {
-        monsterQuery.value = p.monsterQuery;
       }
     };
 
@@ -737,6 +775,7 @@ createApp({
 
       isRestoringShare.value = true;
       shareError.value = null;
+      isShareLoadErrorVisible.value = false;
 
       void (async () => {
         try {
@@ -748,6 +787,8 @@ createApp({
             memo: data.memo,
             expiresAt: data.expiresAt,
           };
+          isShareToastVisible.value = true;
+          startShareToastTimer(CONSTANTS.SHARE_RESTORED_TOAST_DURATION_MS);
           if (!hasValidationError.value) {
             executeSearch();
           }
@@ -757,6 +798,7 @@ createApp({
             err instanceof Error
               ? err.message
               : CONSTANTS.ERROR_MSG_SHARE_LOAD_FAILED;
+          isShareLoadErrorVisible.value = true;
         } finally {
           isRestoringShare.value = false;
         }
@@ -945,6 +987,11 @@ createApp({
       shareError,
       isRestoringShare,
       restoredShareMeta,
+      isShareToastVisible,
+      isShareLoadErrorVisible,
+      dismissShareToast,
+      pauseShareToastTimer,
+      resumeShareToastTimer,
       createShareLink,
       copySharedUrl,
       clearShareError,

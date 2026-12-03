@@ -21,7 +21,6 @@ export interface StatusSharePayload {
   spotId: string;
   selectedGrades: FRUITS.FruitGrade[];
   selectedCategories: FRUITS.FruitCategory[];
-  monsterQuery?: string;
 }
 
 export interface CreateStatusShareInput {
