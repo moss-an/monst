@@ -40,7 +40,7 @@ jobs:
 
       - name: Build with Vite
         env:
-          ENABLE_DYNAMIC_FEATURES: "true" # 動的機能の有効/無効
+          ENABLE_DYNAMIC_FEATURES: "false" # 動的機能の有効/無効
         run: npm run build
 
       - name: Upload Preview Version to Cloudflare Workers

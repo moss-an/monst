@@ -30,7 +30,7 @@ export default {
       if (!isDynamicFeaturesEnabled(env)) {
         return new Response("Not Found", { status: 404 });
       }
-      const assetUrl = new URL("/status-calc/index.html", url.origin);
+      const assetUrl = new URL("/status-calc/", url.origin);
       return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
     }
 

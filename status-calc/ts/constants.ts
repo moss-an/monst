@@ -51,6 +51,7 @@ export const SHARE_TTL_DAYS = 90;
 export const SHARE_TITLE_MAX_LENGTH = 80;
 export const SHARE_MEMO_MAX_LENGTH = 300;
 export const SHARE_COPIED_DURATION_MS = 2500;
+export const SHARE_RESTORED_TOAST_DURATION_MS = 4000;
 export const ERROR_MSG_SHARE_CREATE_FAILED =
   "共有URLの発行に失敗しました。時間をおいて再試行してください。";
 export const ERROR_MSG_SHARE_LOAD_FAILED =
