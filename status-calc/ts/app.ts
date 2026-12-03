@@ -3,7 +3,7 @@
  * @description UIの状態制御
  */
 
-import { createApp, ref, computed, watch } from "vue";
+import { createApp, ref, computed, watch, onMounted } from "vue";
 import * as CONSTANTS from "./constants";
 import * as FRUITS from "./fruits";
 import * as SPOTS from "./spots";
@@ -13,6 +13,12 @@ import {
   ExportConditionSummaryInput,
 } from "./image-export";
 import { searchMonsters, type MonsterSearchItem } from "./monster-api";
+import {
+  createStatusShare,
+  extractShareIdFromPathname,
+  getStatusShare,
+  type StatusSharePayload,
+} from "./share-api";
 
 type SortKey = "fruitCount" | "finalHp" | "finalAtk" | "finalSpd";
 type SortOrder = "asc" | "desc";
@@ -36,6 +42,9 @@ createApp({
     const minUseCountValue = CONSTANTS.MIN_USE_COUNT_VALUE;
     const maxUseCountValue = CONSTANTS.MAX_USE_COUNT_VALUE;
     const imageExportMaxLimit = CONSTANTS.IMAGE_EXPORT_MAX_LIMIT;
+    const shareTtlDays = CONSTANTS.SHARE_TTL_DAYS;
+    const shareTitleMaxLength = CONSTANTS.SHARE_TITLE_MAX_LENGTH;
+    const shareMemoMaxLength = CONSTANTS.SHARE_MEMO_MAX_LENGTH;
 
     const isDynamicFeaturesEnabled =
       typeof __ENABLE_DYNAMIC_FEATURES__ !== "undefined"
@@ -170,6 +179,22 @@ createApp({
     ]);
     const isCategorySectionOpen = ref<boolean>(false);
 
+    // 共有URL・クラウド保存状態（__ENABLE_DYNAMIC_FEATURES__ 有効時のみ利用）
+    const shareTitleInput = ref<string>("");
+    const shareMemoInput = ref<string>("");
+    const sharedUrl = ref<string | null>(null);
+    const isCreatingShare = ref<boolean>(false);
+    const isShareCopied = ref<boolean>(false);
+    const shareError = ref<string | null>(null);
+    const isRestoringShare = ref<boolean>(false);
+    const restoredShareMeta = ref<{
+      id: string;
+      title: string;
+      memo: string;
+      expiresAt: number;
+    } | null>(null);
+    let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+
     const categorySelectionSummary = computed<string>(() => {
       const total = selectableFruitCategories.length;
       const count = selectedCategories.value.length;
@@ -209,7 +234,6 @@ createApp({
     const pcScrollContainer = ref<HTMLElement | null>(null);
     const mobileScrollContainer = ref<HTMLElement | null>(null);
 
-    // 整数系キーダウンガード（タイピング時、通常の数字や制御キーのみ許容）
     const handleIntegerKeydown = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1) return;
       if (!/^[0-9]$/.test(e.key)) {
@@ -217,7 +241,6 @@ createApp({
       }
     };
 
-    // 小数系キーダウンガード
     const handleDecimalKeydown = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1) return;
       const target = e.target as HTMLInputElement;
@@ -528,6 +551,131 @@ createApp({
       allSelectableCategories: selectableFruitCategories.map((c) => c.name),
     });
 
+    const buildCurrentSharePayload = (): StatusSharePayload => ({
+      baseHp: baseHpInput.value,
+      baseAtk: baseAtkInput.value,
+      baseSpd: baseSpdInput.value,
+      hpMin: hpMinInput.value,
+      hpMax: hpMaxInput.value,
+      atkMin: atkMinInput.value,
+      atkMax: atkMaxInput.value,
+      spdMin: spdMinInput.value,
+      spdMax: spdMaxInput.value,
+      useCount: useCountInput.value,
+      maxSlots: maxSlots.value,
+      spotId: selectedSpotId.value,
+      selectedGrades: [...selectedGrades.value],
+      selectedCategories: [...selectedCategories.value],
+      monsterQuery: monsterQuery.value,
+    });
+
+    const applySharedPayload = (rawPayload: unknown): void => {
+      if (!rawPayload || typeof rawPayload !== "object") return;
+      const p = rawPayload as Partial<StatusSharePayload>;
+
+      baseHpInput.value =
+        typeof p.baseHp === "string" ? sanitizeHpString(p.baseHp) : "";
+      baseAtkInput.value =
+        typeof p.baseAtk === "string" ? sanitizeAtkString(p.baseAtk) : "";
+      baseSpdInput.value =
+        typeof p.baseSpd === "string" ? sanitizeSpdString(p.baseSpd) : "";
+
+      hpMinInput.value =
+        typeof p.hpMin === "string" ? sanitizeHpString(p.hpMin) : "";
+      hpMaxInput.value =
+        typeof p.hpMax === "string" ? sanitizeHpString(p.hpMax) : "";
+      atkMinInput.value =
+        typeof p.atkMin === "string" ? sanitizeAtkString(p.atkMin) : "";
+      atkMaxInput.value =
+        typeof p.atkMax === "string" ? sanitizeAtkString(p.atkMax) : "";
+      spdMinInput.value =
+        typeof p.spdMin === "string" ? sanitizeSpdString(p.spdMin) : "";
+      spdMaxInput.value =
+        typeof p.spdMax === "string" ? sanitizeSpdString(p.spdMax) : "";
+
+      if (typeof p.useCount === "string") {
+        const cleanedUse = p.useCount.replace(/[^0-9]/g, "");
+        if (cleanedUse === "") {
+          useCountInput.value = "";
+        } else {
+          const n = Math.min(parseInt(cleanedUse, 10), maxUseCountValue);
+          useCountInput.value = String(n);
+        }
+      } else {
+        useCountInput.value = "";
+      }
+
+      if (typeof p.maxSlots === "number" && slotOptions.includes(p.maxSlots)) {
+        maxSlots.value = p.maxSlots;
+      }
+
+      if (
+        typeof p.spotId === "string" &&
+        spotOptions.some((s) => s.id === p.spotId)
+      ) {
+        selectedSpotId.value = p.spotId;
+      }
+
+      if (Array.isArray(p.selectedGrades)) {
+        selectedGrades.value = p.selectedGrades.filter(
+          (g): g is FRUITS.FruitGrade =>
+            fruitGrades.includes(g as FRUITS.FruitGrade),
+        );
+      }
+
+      if (Array.isArray(p.selectedCategories)) {
+        const validSet = new Set(selectableFruitCategories.map((c) => c.name));
+        selectedCategories.value = p.selectedCategories.filter(
+          (c): c is FRUITS.FruitCategory =>
+            typeof c === "string" && validSet.has(c as FRUITS.FruitCategory),
+        );
+      }
+
+      if (typeof p.monsterQuery === "string") {
+        monsterQuery.value = p.monsterQuery;
+      }
+    };
+
+    const createShareLink = async (): Promise<void> => {
+      if (!isDynamicFeaturesEnabled || isCreatingShare.value) return;
+
+      isCreatingShare.value = true;
+      shareError.value = null;
+      isShareCopied.value = false;
+
+      try {
+        const created = await createStatusShare({
+          title: shareTitleInput.value,
+          memo: shareMemoInput.value,
+          payload: buildCurrentSharePayload(),
+        });
+        sharedUrl.value = `${window.location.origin}${created.url}`;
+      } catch (err: unknown) {
+        console.error("共有URL作成エラー:", err);
+        shareError.value =
+          err instanceof Error
+            ? err.message
+            : CONSTANTS.ERROR_MSG_SHARE_CREATE_FAILED;
+      } finally {
+        isCreatingShare.value = false;
+      }
+    };
+
+    const copySharedUrl = async (): Promise<void> => {
+      if (!isDynamicFeaturesEnabled || !sharedUrl.value) return;
+      try {
+        await navigator.clipboard.writeText(sharedUrl.value);
+        isShareCopied.value = true;
+        if (shareCopiedTimer) clearTimeout(shareCopiedTimer);
+        shareCopiedTimer = setTimeout(() => {
+          isShareCopied.value = false;
+        }, CONSTANTS.SHARE_COPIED_DURATION_MS);
+      } catch (err) {
+        console.error("URLコピーエラー:", err);
+        shareError.value = "クリップボードへのコピーに失敗しました。";
+      }
+    };
+
     const executeSearch = (): void => {
       if (isCalculating.value || hasValidationError.value) return;
       isCalculating.value = true;
@@ -577,6 +725,39 @@ createApp({
         }
       }, CONSTANTS.CALC_LOADING_DELAY_MS);
     };
+
+    onMounted(() => {
+      if (!isDynamicFeaturesEnabled) return;
+      const shareId = extractShareIdFromPathname(window.location.pathname);
+      if (!shareId) return;
+
+      isRestoringShare.value = true;
+      shareError.value = null;
+
+      void (async () => {
+        try {
+          const data = await getStatusShare(shareId);
+          applySharedPayload(data.payload);
+          restoredShareMeta.value = {
+            id: data.id,
+            title: data.title,
+            memo: data.memo,
+            expiresAt: data.expiresAt,
+          };
+          if (!hasValidationError.value) {
+            executeSearch();
+          }
+        } catch (err: unknown) {
+          console.error("共有データ復元エラー:", err);
+          shareError.value =
+            err instanceof Error
+              ? err.message
+              : CONSTANTS.ERROR_MSG_SHARE_LOAD_FAILED;
+        } finally {
+          isRestoringShare.value = false;
+        }
+      })();
+    });
 
     const sortedResults = computed<Logic.FruitCombinationResult[]>(() => {
       const list = [...rawResults.value];
@@ -705,6 +886,9 @@ createApp({
       minUseCountValue,
       maxUseCountValue,
       imageExportMaxLimit,
+      shareTtlDays,
+      shareTitleMaxLength,
+      shareMemoMaxLength,
       isDynamicFeaturesEnabled,
       monsterQuery,
       monsterResults,
@@ -749,6 +933,16 @@ createApp({
       clearAllCategories,
       toggleCategoryGroup,
       isGroupAllSelected,
+      shareTitleInput,
+      shareMemoInput,
+      sharedUrl,
+      isCreatingShare,
+      isShareCopied,
+      shareError,
+      isRestoringShare,
+      restoredShareMeta,
+      createShareLink,
+      copySharedUrl,
       totalCount,
       totalPages,
       currentPage,
