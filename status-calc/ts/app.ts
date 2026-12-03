@@ -180,6 +180,7 @@ createApp({
     const isCategorySectionOpen = ref<boolean>(false);
 
     // 共有URL・クラウド保存状態（__ENABLE_DYNAMIC_FEATURES__ 有効時のみ利用）
+    const isShareSectionOpen = ref<boolean>(false);
     const shareTitleInput = ref<string>("");
     const shareMemoInput = ref<string>("");
     const sharedUrl = ref<string | null>(null);
@@ -688,12 +689,14 @@ createApp({
           payload: buildCurrentSharePayload(),
         });
         sharedUrl.value = `${window.location.origin}${created.url}`;
+        isShareSectionOpen.value = true;
       } catch (err: unknown) {
         console.error("共有URL作成エラー:", err);
         shareError.value =
           err instanceof Error
             ? err.message
             : CONSTANTS.ERROR_MSG_SHARE_CREATE_FAILED;
+        isShareSectionOpen.value = true;
       } finally {
         isCreatingShare.value = false;
       }
@@ -979,6 +982,7 @@ createApp({
       clearAllCategories,
       toggleCategoryGroup,
       isGroupAllSelected,
+      isShareSectionOpen,
       shareTitleInput,
       shareMemoInput,
       sharedUrl,
