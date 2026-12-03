@@ -45,6 +45,17 @@ export const DEFAULT_USE_COUNT_STR = "";
 export const NONE_SLOT_ID = "none_slot";
 export const NONE_SLOT_NAME = "空き枠 / 加命・加撃・加速なし";
 
+// 共有URL・クラウド保存関連定数
+export const SHARE_SCHEMA_VERSION = 1;
+export const SHARE_TTL_DAYS = 90;
+export const SHARE_TITLE_MAX_LENGTH = 80;
+export const SHARE_MEMO_MAX_LENGTH = 300;
+export const SHARE_COPIED_DURATION_MS = 2500;
+export const ERROR_MSG_SHARE_CREATE_FAILED =
+  "共有URLの発行に失敗しました。時間をおいて再試行してください。";
+export const ERROR_MSG_SHARE_LOAD_FAILED =
+  "共有データの読み込みに失敗しました（期限切れまたは存在しないURLの可能性があります）。";
+
 // エラーメッセージ定義
 export const ERROR_MSG_TOO_MANY_RESULTS = "適合パターンが多すぎます";
 export const ERROR_MSG_INVALID_CONDITION = "入力条件に誤りがあります";

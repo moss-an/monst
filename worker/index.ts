@@ -4,8 +4,13 @@ import {
   handleMonstersRequest,
   type MonstersRouteEnv,
 } from "./routes/monsters";
+import {
+  handleStatusSharesRequest,
+  isDynamicFeaturesEnabled,
+  type StatusSharesRouteEnv,
+} from "./routes/status-shares";
 
-export interface Env extends MonstersRouteEnv {
+export interface Env extends MonstersRouteEnv, StatusSharesRouteEnv {
   ASSETS: Fetcher;
 }
 
@@ -15,6 +20,18 @@ export default {
 
     if (url.pathname === "/api/monsters") {
       return handleMonstersRequest(request, url, env);
+    }
+
+    if (url.pathname.startsWith("/api/status-shares")) {
+      return handleStatusSharesRequest(request, url, env);
+    }
+
+    if (/^\/s\/[0-9A-Za-z_-]+$/.test(url.pathname)) {
+      if (!isDynamicFeaturesEnabled(env)) {
+        return new Response("Not Found", { status: 404 });
+      }
+      const assetUrl = new URL("/status-calc/index.html", url.origin);
+      return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
     }
 
     return env.ASSETS.fetch(request);
