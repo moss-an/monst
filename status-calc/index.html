@@ -27,7 +27,14 @@
           @mouseleave="resumeShareToastTimer"
           @touchstart.passive="pauseShareToastTimer"
           @touchend="resumeShareToastTimer"
-          class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md bg-slate-800/95 backdrop-blur-md border border-slate-600/90 shadow-2xl rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm"
+          :class="[
+            isRestoringShare
+              ? 'border-amber-400/50 border-l-amber-400'
+              : shareError && isShareLoadErrorVisible
+                ? 'border-rose-500/60 border-l-rose-400'
+                : 'border-emerald-400/50 border-l-emerald-400',
+          ]"
+          class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md bg-slate-950/95 backdrop-blur-md border border-l-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)] rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm"
         >
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 space-y-1">
@@ -68,7 +75,7 @@
               type="button"
               @click="dismissShareToast"
               aria-label="通知を閉じる"
-              class="shrink-0 -mr-1 -mt-1 p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700/70 transition cursor-pointer"
+              class="shrink-0 -mr-1 -mt-1 p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer"
             >
               <svg
                 class="w-4 h-4"
@@ -701,7 +708,7 @@
                     type="text"
                     v-model="shareTitleInput"
                     :maxlength="shareTitleMaxLength"
-                    placeholder="ラベル（任意・例: 〇〇周回用）"
+                    placeholder="ラベル（任意）"
                     class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100"
                   />
                   <input
