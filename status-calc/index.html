@@ -11,17 +11,10 @@
       <header></header>
 
       <main class="space-y-4 sm:space-y-6">
-        <!-- 共有URLからの復元・エラー通知バナー（ENABLE_DYNAMIC_FEATURES 有効時のみ表示） -->
+        <!-- 共有URLからの復元通知（ENABLE_DYNAMIC_FEATURES 有効時のみ表示） -->
         <div
           v-if="isDynamicFeaturesEnabled && (isRestoringShare || restoredShareMeta || shareError)"
-          role="status"
-          aria-live="polite"
-          :class="
-            shareError
-              ? 'bg-rose-950/80 border-rose-500/60 text-rose-200'
-              : 'bg-slate-800/90 border-slate-700 text-slate-200'
-          "
-          class="border rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm space-y-2 shadow-sm"
+          class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm space-y-1.5"
         >
           <p v-if="isRestoringShare" class="text-amber-300">
             共有された計算条件を読み込み中...
@@ -40,24 +33,7 @@
               {{ restoredShareMeta.memo }}
             </p>
           </div>
-          <div
-            v-if="shareError"
-            role="alert"
-            class="flex items-start justify-between gap-3"
-          >
-            <div class="space-y-0.5">
-              <p class="font-semibold text-rose-200">共有URLのお知らせ</p>
-              <p class="text-rose-100/95 leading-relaxed">{{ shareError }}</p>
-            </div>
-            <button
-              type="button"
-              @click="clearShareError"
-              aria-label="共有エラー通知を閉じる"
-              class="shrink-0 px-2 py-0.5 rounded bg-rose-900/70 hover:bg-rose-800/80 text-rose-200 border border-rose-400/30 text-xs transition cursor-pointer"
-            >
-              閉じる
-            </button>
-          </div>
+          <p v-if="shareError" class="text-rose-300">{{ shareError }}</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
@@ -692,6 +668,22 @@
                 >
                   {{ isCreatingShare ? '短縮URLを発行中...' : '共有URLを発行' }}
                 </button>
+
+                <div
+                  v-if="shareError"
+                  role="alert"
+                  class="flex items-start justify-between gap-2 bg-rose-950/70 border border-rose-500/50 text-rose-200 rounded-lg px-3 py-2 text-xs"
+                >
+                  <p class="break-words leading-relaxed">{{ shareError }}</p>
+                  <button
+                    type="button"
+                    @click="clearShareError"
+                    aria-label="共有エラーを閉じる"
+                    class="shrink-0 px-2 py-0.5 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-100 border border-rose-400/30 text-[11px] transition cursor-pointer"
+                  >
+                    閉じる
+                  </button>
+                </div>
 
                 <div
                   v-if="sharedUrl"
