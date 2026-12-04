@@ -59,7 +59,7 @@
               class="flex items-center justify-between text-xs sm:text-sm text-slate-400"
             >
               <span>検索結果</span>
-              <span>{{ items.length }} 件表示中</span>
+              <span v-if="hasSearched">{{ items.length }} 件表示中</span>
             </div>
 
             <p v-if="isLoading" class="text-sm text-amber-300 py-4">
@@ -67,6 +67,12 @@
             </p>
             <p v-else-if="errorMessage" class="text-sm text-rose-300 py-4">
               {{ errorMessage }}
+            </p>
+            <p
+              v-else-if="!hasSearched"
+              class="text-sm text-slate-400 py-4"
+            >
+              キーワードを入力すると検索結果が表示されます。
             </p>
             <p
               v-else-if="items.length === 0"
