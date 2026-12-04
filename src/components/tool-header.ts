@@ -62,13 +62,13 @@ function initHeader(): void {
   header.className = "w-full text-center px-14";
   header.innerHTML = `
     <h1
-      class="mx-auto max-w-4xl break-words text-xl sm:text-2xl md:text-3xl leading-snug font-bold text-amber-300"
+      class="mx-auto max-w-4xl break-words text-2xl leading-snug font-bold text-amber-300"
     >
       ${title}
     </h1>
     ${
       subtitle
-        ? `<p class="mx-auto max-w-2xl text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+        ? `<p class="mx-auto max-w-2xl text-left text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
       ${subtitle}
     </p>`
         : ""
