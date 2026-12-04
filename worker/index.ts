@@ -5,6 +5,10 @@ import {
   type AssistSkillsRouteEnv,
 } from "./routes/assist-skills";
 import {
+  handleShotSkillsRequest,
+  type ShotSkillsRouteEnv,
+} from "./routes/shot-skills";
+import {
   handleMonstersRequest,
   type MonstersRouteEnv,
 } from "./routes/monsters";
@@ -15,7 +19,11 @@ import {
 } from "./routes/status-shares";
 
 export interface Env
-  extends MonstersRouteEnv, StatusSharesRouteEnv, AssistSkillsRouteEnv {
+  extends
+    MonstersRouteEnv,
+    StatusSharesRouteEnv,
+    AssistSkillsRouteEnv,
+    ShotSkillsRouteEnv {
   ASSETS: Fetcher;
 }
 
@@ -29,6 +37,10 @@ export default {
 
     if (url.pathname === "/api/assist-skills") {
       return handleAssistSkillsRequest(request, url, env);
+    }
+
+    if (url.pathname === "/api/shot-skills") {
+      return handleShotSkillsRequest(request, url, env);
     }
 
     if (url.pathname.startsWith("/api/status-shares")) {
