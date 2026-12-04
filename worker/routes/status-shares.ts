@@ -89,10 +89,7 @@ async function handleCreateShare(
   try {
     parsedBody = JSON.parse(rawText);
   } catch {
-    return Response.json(
-      { error: "不正なJSON形式です" },
-      { status: 400 },
-    );
+    return Response.json({ error: "不正なJSON形式です" }, { status: 400 });
   }
 
   if (!isPlainObject(parsedBody)) {
