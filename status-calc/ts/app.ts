@@ -53,10 +53,19 @@ createApp({
 
     const monsterQuery = ref<string>("");
     const monsterResults = ref<MonsterSearchItem[]>([]);
+    const monsterSearchLimit = ref<number>(
+      CONSTANTS.MONSTER_SEARCH_DEFAULT_LIMIT,
+    );
     const isSearchingMonsters = ref<boolean>(false);
     const monsterSearchError = ref<string | null>(null);
     const selectedMonster = ref<MonsterSearchItem | null>(null);
     const isMonsterDropdownOpen = ref<boolean>(false);
+
+    const isMonsterResultsTruncated = computed<boolean>(
+      () =>
+        !isSearchingMonsters.value &&
+        monsterResults.value.length >= monsterSearchLimit.value,
+    );
 
     let monsterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
     let monsterAbortController: AbortController | null = null;
@@ -86,9 +95,10 @@ createApp({
       monsterSearchError.value = null;
 
       try {
-        const items = await searchMonsters(trimmed, controller.signal);
+        const result = await searchMonsters(trimmed, controller.signal);
         if (reqId !== monsterRequestSeq) return;
-        monsterResults.value = items;
+        monsterResults.value = result.items;
+        monsterSearchLimit.value = result.limit;
         isMonsterDropdownOpen.value = true;
       } catch (err: unknown) {
         if (controller.signal.aborted || reqId !== monsterRequestSeq) return;
@@ -945,6 +955,8 @@ createApp({
       isDynamicFeaturesEnabled,
       monsterQuery,
       monsterResults,
+      monsterSearchLimit,
+      isMonsterResultsTruncated,
       isSearchingMonsters,
       monsterSearchError,
       selectedMonster,

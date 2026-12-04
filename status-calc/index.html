@@ -133,7 +133,7 @@
                   :value="monsterQuery"
                   @input="handleMonsterQueryInput"
                   @focus="() => { if (monsterResults.length > 0 || monsterSearchError) isMonsterDropdownOpen = true; }"
-                  placeholder="例: ルシファー"
+                  placeholder="例: ルシファー 獣神化（空白でAND検索）"
                   autocomplete="off"
                   class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-base sm:text-sm text-slate-100"
                 />
@@ -197,6 +197,13 @@
                     {{ item.baseSpd.toFixed(2) }}
                   </div>
                 </button>
+                <p
+                  v-if="isMonsterResultsTruncated"
+                  class="px-3 py-2 text-[11px] text-amber-300/90 border-t border-slate-800"
+                >
+                  {{ monsterSearchLimit
+                  }}件まで表示中。さらに絞り込むにはキーワードを追加してください。
+                </p>
               </div>
             </div>
 
