@@ -65,7 +65,7 @@ export async function handleShotSkillsRequest(
           `SELECT id, name, sub_label, assist_skill, shot_skill
            FROM monsters
            WHERE TRIM(shot_skill) != ''
-           ORDER BY id ASC
+           ORDER BY id DESC
            LIMIT ?1 OFFSET ?2`,
         )
         .bind(fetchLimit, offset)
@@ -92,7 +92,7 @@ export async function handleShotSkillsRequest(
            FROM monsters
            WHERE TRIM(shot_skill) != ''
              AND ${clauses.join(" AND ")}
-           ORDER BY id ASC
+           ORDER BY id DESC
            LIMIT ?${limitIdx} OFFSET ?${offsetIdx}`;
 
       const res = await env.monst_db
