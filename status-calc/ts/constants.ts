@@ -12,6 +12,7 @@ export const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 300];
 export const DEFAULT_PAGE_SIZE = 5;
 
 export const MAX_SEARCH_RESULTS_LIMIT = 3000; // 検索結果の最大許容数
+export const MONSTER_SEARCH_DEFAULT_LIMIT = 20; // モンスター検索の表示件数上限（APIからlimitが返らない場合のフォールバック）
 
 export const IMAGE_EXPORT_MAX_LIMIT = 10; // 画像出力の最大表示件数上限
 export const IMAGE_EXPORT_MIME_TYPE = "image/png"; // 画像出力のMIMEタイプ

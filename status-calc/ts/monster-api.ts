@@ -3,6 +3,8 @@
  * @description /api/monsters を使ったモンスター検索クライアント
  */
 
+import { MONSTER_SEARCH_DEFAULT_LIMIT } from "./constants";
+
 export interface MonsterSearchItem {
   id: string;
   name: string;
@@ -12,8 +14,22 @@ export interface MonsterSearchItem {
   baseSpd: number;
 }
 
+export interface MonsterSearchResult {
+  items: MonsterSearchItem[];
+  limit: number;
+}
+
 interface MonsterSearchResponse {
   items?: unknown;
+  limit?: unknown;
+}
+
+function normalizeAndQuery(query: string): string {
+  return query
+    .trim()
+    .split(/[\s\u3000]+/)
+    .filter(Boolean)
+    .join(" ");
 }
 
 function isMonsterSearchItem(item: unknown): item is MonsterSearchItem {
@@ -35,11 +51,13 @@ function isMonsterSearchItem(item: unknown): item is MonsterSearchItem {
 export async function searchMonsters(
   query: string,
   signal?: AbortSignal,
-): Promise<MonsterSearchItem[]> {
-  const trimmed = query.trim();
-  if (!trimmed) return [];
+): Promise<MonsterSearchResult> {
+  const normalized = normalizeAndQuery(query);
+  if (!normalized) {
+    return { items: [], limit: MONSTER_SEARCH_DEFAULT_LIMIT };
+  }
 
-  const params = new URLSearchParams({ q: trimmed });
+  const params = new URLSearchParams({ q: normalized });
   const response = await fetch(`/api/monsters?${params.toString()}`, {
     method: "GET",
     headers: {
@@ -53,9 +71,19 @@ export async function searchMonsters(
   }
 
   const data = (await response.json()) as MonsterSearchResponse;
+  const limit =
+    typeof data.limit === "number" &&
+    Number.isInteger(data.limit) &&
+    data.limit > 0
+      ? data.limit
+      : MONSTER_SEARCH_DEFAULT_LIMIT;
+
   if (!Array.isArray(data.items)) {
-    return [];
+    return { items: [], limit };
   }
 
-  return data.items.filter(isMonsterSearchItem);
+  return {
+    items: data.items.filter(isMonsterSearchItem),
+    limit,
+  };
 }
