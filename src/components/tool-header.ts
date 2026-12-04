@@ -62,7 +62,7 @@ function initHeader(): void {
   header.className = "w-full text-center px-14";
   header.innerHTML = `
     <h1
-      class="mx-auto max-w-4xl truncate text-xl sm:text-2xl md:text-3xl leading-snug font-bold text-amber-300"
+      class="mx-auto max-w-4xl break-words text-xl sm:text-2xl md:text-3xl leading-snug font-bold text-amber-300"
     >
       ${title}
     </h1>
