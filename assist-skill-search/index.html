@@ -59,8 +59,8 @@
             <div
               class="flex items-center justify-between text-xs sm:text-sm text-slate-400"
             >
-              <span>検索結果</span>
-              <span>{{ items.length }} 件</span>
+              <span>検索結果（1回あたり最大 {{ defaultResultLimit }} 件）</span>
+              <span>{{ items.length }} 件表示中</span>
             </div>
 
             <p v-if="isLoading" class="text-sm text-amber-300 py-4">
@@ -76,36 +76,51 @@
               該当するアシストスキルが見つかりませんでした。
             </p>
 
-            <ul v-else class="space-y-2.5">
-              <li
-                v-for="item in items"
-                :key="item.id"
-                class="p-3.5 bg-slate-900/90 border border-slate-700/80 rounded-lg space-y-1"
-              >
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="font-semibold text-amber-300"
-                    >{{ item.assistSkill }}</span
-                  >
-                  <span class="text-xs text-slate-400"
-                    >（No.{{ item.id }}）</span
-                  >
-                </div>
-                <div class="text-sm text-slate-200">
-                  {{ item.name }}
-                  <span
-                    v-if="item.subLabel"
-                    class="text-xs text-slate-400 ml-1"
-                  >
-                    {{ item.subLabel }}
-                  </span>
-                </div>
-              </li>
-            </ul>
+            <template v-else>
+              <ul class="space-y-2.5">
+                <li
+                  v-for="item in items"
+                  :key="item.id"
+                  class="p-3.5 bg-slate-900/90 border border-slate-700/80 rounded-lg space-y-1"
+                >
+                  <div class="flex flex-wrap items-baseline gap-2">
+                    <span class="font-semibold text-amber-300"
+                      >{{ item.assistSkill }}</span
+                    >
+                    <span class="text-xs text-slate-400"
+                      >（No.{{ item.id }}）</span
+                    >
+                  </div>
+                  <div class="text-sm text-slate-200">
+                    {{ item.name }}
+                    <span
+                      v-if="item.subLabel"
+                      class="text-xs text-slate-400 ml-1"
+                    >
+                      {{ item.subLabel }}
+                    </span>
+                  </div>
+                </li>
+              </ul>
+
+              <div v-if="hasMore" class="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  :disabled="isLoadingMore"
+                  @click="loadMore"
+                  class="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 rounded-lg text-sm font-medium text-amber-300 transition"
+                >
+                  {{ isLoadingMore ? "読み込み中..." : "さらに読み込む" }}
+                </button>
+              </div>
+            </template>
           </section>
         </template>
       </main>
     </div>
 
+    <script type="module" src="../src/common.ts"></script>
+    <script type="module" src="../src/components/tool-header.ts"></script>
     <script type="module" src="./ts/app.ts"></script>
   </body>
 </html>

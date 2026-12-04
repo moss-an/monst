@@ -3,8 +3,14 @@
  * @description アシストスキル検索画面の状態管理・API連携
  */
 
-import "../../src/common";
 import { createApp, ref, watch, onMounted } from "vue";
+import {
+  ASSIST_SKILLS_API_ENDPOINT,
+  DEFAULT_RESULT_LIMIT,
+  ERROR_MSG_SEARCH_FAILED,
+  ERROR_MSG_UNEXPECTED,
+  SEARCH_DEBOUNCE_MS,
+} from "./constants";
 
 export interface AssistSkillItem {
   id: string;
@@ -16,6 +22,7 @@ export interface AssistSkillItem {
 
 interface AssistSkillSearchResponse {
   items?: unknown;
+  hasMore?: unknown;
 }
 
 function isAssistSkillItem(item: unknown): item is AssistSkillItem {
@@ -39,70 +46,128 @@ createApp({
 
     const query = ref("");
     const items = ref<AssistSkillItem[]>([]);
+    const hasMore = ref(false);
     const isLoading = ref(false);
+    const isLoadingMore = ref(false);
     const errorMessage = ref("");
     let activeController: AbortController | null = null;
     let debounceTimer: number | undefined;
 
-    const fetchAssistSkills = async (q: string) => {
+    const fetchAssistSkills = async (
+      q: string,
+      options: { offset?: number; append?: boolean } = {},
+    ) => {
       if (!isDynamicFeaturesEnabled) return;
 
-      activeController?.abort();
+      const offset = options.offset ?? 0;
+      const append = options.append ?? false;
+
+      if (!append) {
+        activeController?.abort();
+      }
       const controller = new AbortController();
       activeController = controller;
 
-      isLoading.value = true;
-      errorMessage.value = "";
+      if (append) {
+        isLoadingMore.value = true;
+      } else {
+        isLoading.value = true;
+        errorMessage.value = "";
+      }
 
       try {
         const params = new URLSearchParams();
-        if (q.trim()) {
-          params.set("q", q.trim());
+        const trimmed = q.trim();
+        if (trimmed) {
+          params.set("q", trimmed);
+        }
+        if (offset > 0) {
+          params.set("offset", String(offset));
         }
         const qs = params.toString();
-        const endpoint = qs ? `/api/assist-skills?${qs}` : "/api/assist-skills";
+        const endpoint = qs
+          ? `${ASSIST_SKILLS_API_ENDPOINT}?${qs}`
+          : ASSIST_SKILLS_API_ENDPOINT;
 
         const res = await fetch(endpoint, {
           headers: { Accept: "application/json" },
           signal: controller.signal,
         });
         if (!res.ok) {
-          throw new Error(`アシストスキル検索に失敗しました (${res.status})`);
+          throw new Error(`${ERROR_MSG_SEARCH_FAILED} (${res.status})`);
         }
         const data = (await res.json()) as AssistSkillSearchResponse;
-        items.value = Array.isArray(data.items)
+        const nextItems = Array.isArray(data.items)
           ? data.items.filter(isAssistSkillItem)
           : [];
+
+        if (append) {
+          const existingIds = new Set(items.value.map((entry) => entry.id));
+          const uniqueNext = nextItems.filter(
+            (entry) => !existingIds.has(entry.id),
+          );
+          items.value = [...items.value, ...uniqueNext];
+        } else {
+          items.value = nextItems;
+        }
+        hasMore.value = Boolean(data.hasMore);
       } catch (err) {
         if ((err as { name?: string })?.name === "AbortError") return;
-        errorMessage.value =
-          err instanceof Error ? err.message : "検索中にエラーが発生しました";
+        const message =
+          err instanceof Error ? err.message : ERROR_MSG_UNEXPECTED;
+        if (append) {
+          errorMessage.value = message;
+        } else {
+          errorMessage.value = message;
+          items.value = [];
+          hasMore.value = false;
+        }
       } finally {
         if (activeController === controller) {
           isLoading.value = false;
+          isLoadingMore.value = false;
         }
       }
+    };
+
+    const loadMore = () => {
+      if (
+        !isDynamicFeaturesEnabled ||
+        isLoading.value ||
+        isLoadingMore.value ||
+        !hasMore.value
+      ) {
+        return;
+      }
+      void fetchAssistSkills(query.value, {
+        offset: items.value.length,
+        append: true,
+      });
     };
 
     if (isDynamicFeaturesEnabled) {
       watch(query, (nextQuery) => {
         window.clearTimeout(debounceTimer);
         debounceTimer = window.setTimeout(() => {
-          void fetchAssistSkills(nextQuery);
-        }, 200);
+          void fetchAssistSkills(nextQuery, { offset: 0, append: false });
+        }, SEARCH_DEBOUNCE_MS);
       });
 
       onMounted(() => {
-        void fetchAssistSkills("");
+        void fetchAssistSkills("", { offset: 0, append: false });
       });
     }
 
     return {
       isDynamicFeaturesEnabled,
+      defaultResultLimit: DEFAULT_RESULT_LIMIT,
       query,
       items,
+      hasMore,
       isLoading,
+      isLoadingMore,
       errorMessage,
+      loadMore,
     };
   },
 }).mount("#app");

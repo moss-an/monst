@@ -14,8 +14,18 @@ interface AssistSkillRow {
   shot_skill: string;
 }
 
+const DEFAULT_LIMIT = 20;
+const MAX_OFFSET = 10000;
+
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function parseOffset(rawOffset: string | null): number {
+  if (!rawOffset) return 0;
+  const parsed = Number.parseInt(rawOffset, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.min(parsed, MAX_OFFSET);
 }
 
 export async function handleAssistSkillsRequest(
@@ -32,9 +42,11 @@ export async function handleAssistSkillsRequest(
   }
 
   const rawQuery = (url.searchParams.get("q") ?? "").trim();
+  const offset = parseOffset(url.searchParams.get("offset"));
+  const fetchLimit = DEFAULT_LIMIT + 1;
 
   try {
-    let results: AssistSkillRow[] | undefined;
+    let rows: AssistSkillRow[] | undefined;
 
     if (!rawQuery) {
       const res = await env.monst_db
@@ -43,10 +55,11 @@ export async function handleAssistSkillsRequest(
            FROM monsters
            WHERE TRIM(assist_skill) != ''
            ORDER BY id ASC
-           LIMIT 50`,
+           LIMIT ?1 OFFSET ?2`,
         )
+        .bind(fetchLimit, offset)
         .all<AssistSkillRow>();
-      results = res.results;
+      rows = res.results;
     } else {
       const pattern = `%${escapeLike(rawQuery)}%`;
       const res = await env.monst_db
@@ -60,14 +73,18 @@ export async function handleAssistSkillsRequest(
                OR sub_label LIKE ?1 ESCAPE '\\'
              )
            ORDER BY id ASC
-           LIMIT 50`,
+           LIMIT ?2 OFFSET ?3`,
         )
-        .bind(pattern)
+        .bind(pattern, fetchLimit, offset)
         .all<AssistSkillRow>();
-      results = res.results;
+      rows = res.results;
     }
 
-    const items = (results ?? []).map((row) => ({
+    const rawList = rows ?? [];
+    const hasMore = rawList.length > DEFAULT_LIMIT;
+    const sliced = hasMore ? rawList.slice(0, DEFAULT_LIMIT) : rawList;
+
+    const items = sliced.map((row) => ({
       id: row.id,
       name: row.name,
       subLabel: row.sub_label,
@@ -76,7 +93,7 @@ export async function handleAssistSkillsRequest(
     }));
 
     return Response.json(
-      { items },
+      { items, hasMore },
       {
         headers: {
           "Cache-Control": "public, max-age=60",
