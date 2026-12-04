@@ -6,7 +6,7 @@
 
 ## 動作要件
 
-本ツールは Cloudflare Workers および D1（`monst_db`）を利用した動的機能として提供しています。
+本ツールは動的機能として提供しています。
 
 - **`ENABLE_DYNAMIC_FEATURES` が有効（`"true"`）の場合**
   - 画面を開くと検索フォームと結果一覧が表示され、`/api/assist-skills` から取得したデータを表示します。
