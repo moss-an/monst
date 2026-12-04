@@ -20,6 +20,7 @@ monst/
 ├── rank-calc/                      # ランク上げ計算ツール
 ├── score-calc/                     # スコア計算ツール
 ├── status-calc/                    # ステータス計算ツール
+├── shot-skill-search/              # ショットスキル検索ツール
 ├── assist-skill-search/            # アシストスキル検索ツール
 ├── worker/                         # Cloudflare Workers エントリ・API
 ├── public/
