@@ -1,6 +1,10 @@
 /// <reference types="@cloudflare/workers-types" />
 
 import {
+  handleAssistSkillsRequest,
+  type AssistSkillsRouteEnv,
+} from "./routes/assist-skills";
+import {
   handleMonstersRequest,
   type MonstersRouteEnv,
 } from "./routes/monsters";
@@ -10,7 +14,8 @@ import {
   type StatusSharesRouteEnv,
 } from "./routes/status-shares";
 
-export interface Env extends MonstersRouteEnv, StatusSharesRouteEnv {
+export interface Env
+  extends MonstersRouteEnv, StatusSharesRouteEnv, AssistSkillsRouteEnv {
   ASSETS: Fetcher;
 }
 
@@ -20,6 +25,10 @@ export default {
 
     if (url.pathname === "/api/monsters") {
       return handleMonstersRequest(request, url, env);
+    }
+
+    if (url.pathname === "/api/assist-skills") {
+      return handleAssistSkillsRequest(request, url, env);
     }
 
     if (url.pathname.startsWith("/api/status-shares")) {

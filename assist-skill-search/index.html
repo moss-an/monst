@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <link rel="stylesheet" href="../src/input.css" />
+  </head>
+  <body>
+    <div
+      id="app"
+      class="max-w-5xl mx-auto px-3 sm:px-6 md:px-8 py-6 space-y-4 sm:space-y-6 w-full flex-grow preload-hidden"
+    >
+      <header></header>
+
+      <main class="space-y-4 sm:space-y-6">
+        <section
+          v-if="!isDynamicFeaturesEnabled"
+          class="bg-slate-800 p-4 sm:p-6 rounded-xl border border-slate-700 space-y-2 text-center"
+        >
+          <p class="text-sm sm:text-base font-semibold text-amber-300">
+            アシストスキル検索は現在利用できません
+          </p>
+          <p class="text-xs sm:text-sm text-slate-300">
+            この機能は動的機能（Cloudflare Workers /
+            D1）が有効な環境でのみ利用できます。
+          </p>
+        </section>
+
+        <template v-else>
+          <section
+            class="bg-slate-800 p-4 sm:p-5 rounded-xl border border-slate-700 space-y-3"
+          >
+            <label
+              for="assist-skill-query"
+              class="block text-sm font-medium text-slate-300"
+            >
+              キーワード検索（アシストスキル名・効果・モンスター名）
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="assist-skill-query"
+                v-model="query"
+                type="search"
+                placeholder="例: SS短縮、バブリー、マサムネ..."
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
+              />
+              <button
+                v-if="query"
+                type="button"
+                @click="query = ''"
+                class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-slate-200 transition"
+              >
+                クリア
+              </button>
+            </div>
+          </section>
+
+          <section
+            class="bg-slate-800 p-4 sm:p-5 rounded-xl border border-slate-700 space-y-3"
+          >
+            <div
+              class="flex items-center justify-between text-xs sm:text-sm text-slate-400"
+            >
+              <span>検索結果</span>
+              <span>{{ items.length }} 件</span>
+            </div>
+
+            <p v-if="isLoading" class="text-sm text-amber-300 py-4">
+              読み込み中...
+            </p>
+            <p v-else-if="errorMessage" class="text-sm text-rose-300 py-4">
+              {{ errorMessage }}
+            </p>
+            <p
+              v-else-if="items.length === 0"
+              class="text-sm text-slate-400 py-4"
+            >
+              該当するアシストスキルが見つかりませんでした。
+            </p>
+
+            <ul v-else class="space-y-2.5">
+              <li
+                v-for="item in items"
+                :key="item.id"
+                class="p-3.5 bg-slate-900/90 border border-slate-700/80 rounded-lg space-y-1"
+              >
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="font-semibold text-amber-300"
+                    >{{ item.assistSkill }}</span
+                  >
+                  <span class="text-xs text-slate-400"
+                    >（No.{{ item.id }}）</span
+                  >
+                </div>
+                <div class="text-sm text-slate-200">
+                  {{ item.name }}
+                  <span
+                    v-if="item.subLabel"
+                    class="text-xs text-slate-400 ml-1"
+                  >
+                    {{ item.subLabel }}
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </template>
+      </main>
+    </div>
+
+    <script type="module" src="./ts/app.ts"></script>
+  </body>
+</html>

@@ -59,4 +59,11 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
       "モンスターストライクにおけるモンスターのステータス（HP・攻撃力・スピード）シミュレーターです。ステータスの許容範囲・モンスポット・実の種類や等級などの条件指定から、それを満たすわくわくの実の組み合わせパターンを一覧で検索できます。",
     extraHeadTags: [],
   },
+  "assist-skill-search": {
+    path: "assist-skill-search/",
+    title: "モンスト アシストスキル検索",
+    description:
+      "モンスターストライクのアシストスキル検索ツールです。アシストスキル名・効果キーワードやモンスター名から対象キャラとスキル内容を検索できます。",
+    extraHeadTags: [],
+  },
 };
