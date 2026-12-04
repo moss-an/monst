@@ -79,7 +79,7 @@ export async function handleAssistSkillsRequest(
       for (const kw of keywords) {
         const idx = paramIndex++;
         clauses.push(
-          `(assist_skill LIKE ?${idx} ESCAPE '\\' OR name LIKE ?${idx} ESCAPE '\\' OR sub_label LIKE ?${idx} ESCAPE '\\')`,
+          `(assist_skill LIKE ?${idx} ESCAPE '\\' OR name LIKE ?${idx} ESCAPE '\\')`,
         );
         bindings.push(`%${escapeLike(kw)}%`);
       }
