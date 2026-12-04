@@ -14,11 +14,21 @@ interface AssistSkillRow {
   shot_skill: string;
 }
 
-const DEFAULT_LIMIT = 20;
+const DEFAULT_LIMIT = 10;
 const MAX_OFFSET = 10000;
+const MAX_KEYWORDS = 10;
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function parseKeywords(rawQuery: string): string[] {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return [];
+  return trimmed
+    .split(/[\s　]+/)
+    .filter(Boolean)
+    .slice(0, MAX_KEYWORDS);
 }
 
 function parseOffset(rawOffset: string | null): number {
@@ -41,14 +51,15 @@ export async function handleAssistSkillsRequest(
     return Response.json({ error: "Method Not Allowed" }, { status: 405 });
   }
 
-  const rawQuery = (url.searchParams.get("q") ?? "").trim();
+  const rawQuery = url.searchParams.get("q") ?? "";
+  const keywords = parseKeywords(rawQuery);
   const offset = parseOffset(url.searchParams.get("offset"));
   const fetchLimit = DEFAULT_LIMIT + 1;
 
   try {
     let rows: AssistSkillRow[] | undefined;
 
-    if (!rawQuery) {
+    if (keywords.length === 0) {
       const res = await env.monst_db
         .prepare(
           `SELECT id, name, sub_label, assist_skill, shot_skill
@@ -61,21 +72,32 @@ export async function handleAssistSkillsRequest(
         .all<AssistSkillRow>();
       rows = res.results;
     } else {
-      const pattern = `%${escapeLike(rawQuery)}%`;
-      const res = await env.monst_db
-        .prepare(
-          `SELECT id, name, sub_label, assist_skill, shot_skill
+      const clauses: string[] = [];
+      const bindings: Array<string | number> = [];
+      let paramIndex = 1;
+
+      for (const kw of keywords) {
+        const idx = paramIndex++;
+        clauses.push(
+          `(assist_skill LIKE ?${idx} ESCAPE '\\' OR name LIKE ?${idx} ESCAPE '\\' OR sub_label LIKE ?${idx} ESCAPE '\\')`,
+        );
+        bindings.push(`%${escapeLike(kw)}%`);
+      }
+
+      const limitIdx = paramIndex++;
+      const offsetIdx = paramIndex++;
+      bindings.push(fetchLimit, offset);
+
+      const sql = `SELECT id, name, sub_label, assist_skill, shot_skill
            FROM monsters
            WHERE TRIM(assist_skill) != ''
-             AND (
-               assist_skill LIKE ?1 ESCAPE '\\'
-               OR name LIKE ?1 ESCAPE '\\'
-               OR sub_label LIKE ?1 ESCAPE '\\'
-             )
+             AND ${clauses.join(" AND ")}
            ORDER BY id ASC
-           LIMIT ?2 OFFSET ?3`,
-        )
-        .bind(pattern, fetchLimit, offset)
+           LIMIT ?${limitIdx} OFFSET ?${offsetIdx}`;
+
+      const res = await env.monst_db
+        .prepare(sql)
+        .bind(...bindings)
         .all<AssistSkillRow>();
       rows = res.results;
     }

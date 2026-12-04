@@ -6,7 +6,6 @@
 import { createApp, ref, watch, onMounted } from "vue";
 import {
   ASSIST_SKILLS_API_ENDPOINT,
-  DEFAULT_RESULT_LIMIT,
   ERROR_MSG_SEARCH_FAILED,
   ERROR_MSG_UNEXPECTED,
   SEARCH_DEBOUNCE_MS,
@@ -160,7 +159,6 @@ createApp({
 
     return {
       isDynamicFeaturesEnabled,
-      defaultResultLimit: DEFAULT_RESULT_LIMIT,
       query,
       items,
       hasMore,

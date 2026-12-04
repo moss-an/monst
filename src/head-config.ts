@@ -63,7 +63,7 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     path: "assist-skill-search/",
     title: "モンスト アシストスキル検索",
     description:
-      "モンスターストライクのアシストスキル検索ツールです。アシストスキル名・効果キーワードやモンスター名から対象キャラとスキル内容を検索できます。",
+      "モンスターストライクのアシストスキル検索ツールです。アシストスキル内容やモンスター名から、対象を検索できます。",
     extraHeadTags: [],
   },
 };

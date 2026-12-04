@@ -30,7 +30,6 @@ export const TOOLS: ToolItem[] = [
   {
     name: "アシストスキル検索",
     path: "assist-skill-search/",
-    description:
-      "アシストスキル名や効果内容、モンスター名からアシストスキルを検索します。",
+    description: "アシストスキル内容やモンスター名から対象を検索します。",
   },
 ];

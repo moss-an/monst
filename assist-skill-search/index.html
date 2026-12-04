@@ -32,14 +32,14 @@
               for="assist-skill-query"
               class="block text-sm font-medium text-slate-300"
             >
-              キーワード検索（アシストスキル名・効果・モンスター名）
+              キーワード検索（空白区切りで AND 検索）
             </label>
             <div class="flex gap-2">
               <input
                 id="assist-skill-query"
                 v-model="query"
                 type="search"
-                placeholder="例: SS短縮、バブリー、マサムネ..."
+                placeholder="例: SS 短縮 マサムネ"
                 class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
               />
               <button
@@ -59,7 +59,7 @@
             <div
               class="flex items-center justify-between text-xs sm:text-sm text-slate-400"
             >
-              <span>検索結果（1回あたり最大 {{ defaultResultLimit }} 件）</span>
+              <span>検索結果</span>
               <span>{{ items.length }} 件表示中</span>
             </div>
 
@@ -119,6 +119,7 @@
       </main>
     </div>
 
+    <footer class="mt-auto"></footer>
     <script type="module" src="../src/common.ts"></script>
     <script type="module" src="../src/components/tool-header.ts"></script>
     <script type="module" src="./ts/app.ts"></script>
