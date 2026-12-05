@@ -12,6 +12,7 @@ export const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 300];
 export const DEFAULT_PAGE_SIZE = 5;
 
 export const MAX_SEARCH_RESULTS_LIMIT = 3000; // 検索結果の最大許容数
+export const MONSTER_SEARCH_DEFAULT_LIMIT = 20; // モンスター検索の表示件数上限（APIからlimitが返らない場合のフォールバック）
 
 export const IMAGE_EXPORT_MAX_LIMIT = 10; // 画像出力の最大表示件数上限
 export const IMAGE_EXPORT_MIME_TYPE = "image/png"; // 画像出力のMIMEタイプ
@@ -44,6 +45,18 @@ export const DEFAULT_USE_COUNT_STR = "";
 // 特殊スロット定義
 export const NONE_SLOT_ID = "none_slot";
 export const NONE_SLOT_NAME = "空き枠 / 加命・加撃・加速なし";
+
+// 共有URL・クラウド保存関連定数
+export const SHARE_SCHEMA_VERSION = 1;
+export const SHARE_TTL_DAYS = 90;
+export const SHARE_TITLE_MAX_LENGTH = 80;
+export const SHARE_MEMO_MAX_LENGTH = 300;
+export const SHARE_COPIED_DURATION_MS = 2500;
+export const SHARE_RESTORED_TOAST_DURATION_MS = 4000;
+export const ERROR_MSG_SHARE_CREATE_FAILED =
+  "共有URLの発行に失敗しました。時間をおいて再試行してください。";
+export const ERROR_MSG_SHARE_LOAD_FAILED =
+  "共有データの読み込みに失敗しました（期限切れまたは存在しないURLの可能性があります）。";
 
 // エラーメッセージ定義
 export const ERROR_MSG_TOO_MANY_RESULTS = "適合パターンが多すぎます";

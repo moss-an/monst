@@ -27,4 +27,14 @@ export const TOOLS: ToolItem[] = [
     description:
       "目標のHP・攻撃力・スピード範囲に収まるわくわくの実の組み合わせを計算します。",
   },
+  {
+    name: "ショットスキル検索",
+    path: "shot-skill-search/",
+    description: "ショットスキル内容やモンスター名から対象を検索します。",
+  },
+  {
+    name: "アシストスキル検索",
+    path: "assist-skill-search/",
+    description: "アシストスキル内容やモンスター名から対象を検索します。",
+  },
 ];
