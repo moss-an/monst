@@ -68,7 +68,7 @@ function initHeader(): void {
     </h1>
     ${
       subtitle
-        ? `<p class="mx-auto max-w-2xl text-left text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+        ? `<p class="mx-auto max-w-2xl text-center text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
       ${subtitle}
     </p>`
         : ""
