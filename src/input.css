@@ -71,7 +71,7 @@ h3,
 }
 
 .monster-marquee-text.is-overflowing {
-  animation: monster-marquee-exit-reset var(--marquee-duration, 9s) infinite;
+  animation: monster-marquee-exit-reset var(--marquee-duration, 9s) infinite !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
