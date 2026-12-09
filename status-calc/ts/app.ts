@@ -77,16 +77,19 @@ createApp({
         const parent = el.parentElement;
         if (!parent) return;
         el.classList.remove("is-overflowing");
-        el.style.removeProperty("--marquee-exit-offset");
+        el.style.removeProperty("--marquee-right-edge-offset");
         el.style.removeProperty("--marquee-duration");
         const textWidth = el.scrollWidth;
         const containerWidth = parent.clientWidth;
         const overflow = textWidth - containerWidth;
         if (overflow > 2 && textWidth > 0) {
-          // 文字終端が左端から完全に抜ける位置まで移動するオフセット
-          const exitOffset = -(textWidth + 8);
-          const durationSec = Math.min(18, Math.max(7.5, 4.5 + textWidth / 45));
-          el.style.setProperty("--marquee-exit-offset", `${exitOffset}px`);
+          // 文字終端が枠の右端につく位置まで左へ移動するオフセット
+          const rightEdgeOffset = -overflow;
+          const durationSec = Math.min(14, Math.max(6.0, 3.5 + overflow / 35));
+          el.style.setProperty(
+            "--marquee-right-edge-offset",
+            `${rightEdgeOffset}px`,
+          );
           el.style.setProperty(
             "--marquee-duration",
             `${durationSec.toFixed(1)}s`,
