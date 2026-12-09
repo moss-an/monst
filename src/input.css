@@ -77,7 +77,7 @@ h3,
 
 @media (prefers-reduced-motion: reduce) {
   .monster-marquee-text.is-overflowing {
-    animation: none !important;
+    animation: none;
     transform: translateX(0);
   }
 }
