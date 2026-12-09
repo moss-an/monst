@@ -71,7 +71,7 @@ h3,
 }
 
 .monster-marquee-text.is-overflowing {
-  animation: monster-marquee-right-edge-reset var(--marquee-duration, 8s)
+  animation: monster-marquee-right-edge-reset var(--marquee-duration, 5s)
     infinite !important;
 }
 
