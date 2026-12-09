@@ -12,7 +12,7 @@ import {
 } from "./constants";
 
 export interface AssistSkillItem {
-  id: string;
+  id: number;
   name: string;
   subLabel: string;
   assistSkill: string;
@@ -28,7 +28,8 @@ function isAssistSkillItem(item: unknown): item is AssistSkillItem {
   if (!item || typeof item !== "object") return false;
   const record = item as Record<string, unknown>;
   return (
-    typeof record.id === "string" &&
+    typeof record.id === "number" &&
+    Number.isInteger(record.id) &&
     typeof record.name === "string" &&
     typeof record.subLabel === "string" &&
     typeof record.assistSkill === "string" &&
