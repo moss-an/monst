@@ -3,7 +3,7 @@
  * @description UIの状態制御
  */
 
-import { createApp, ref, computed, watch, onMounted } from "vue";
+import { createApp, ref, computed, watch, onMounted, nextTick } from "vue";
 import * as CONSTANTS from "./constants";
 import * as FRUITS from "./fruits";
 import * as SPOTS from "./spots";
@@ -67,6 +67,40 @@ createApp({
         monsterResults.value.length >= monsterSearchLimit.value,
     );
 
+    const updateMonsterMarquee = async (): Promise<void> => {
+      await nextTick();
+      if (typeof document === "undefined") return;
+      const els = document.querySelectorAll<HTMLElement>(
+        "[data-monster-marquee]",
+      );
+      els.forEach((el) => {
+        const parent = el.parentElement;
+        if (!parent) return;
+        el.classList.remove("is-overflowing");
+        el.style.removeProperty("--marquee-right-edge-offset");
+        el.style.removeProperty("--marquee-duration");
+        const textWidth = el.scrollWidth;
+        const containerWidth = parent.clientWidth;
+        const overflow = textWidth - containerWidth;
+        if (overflow > 2 && textWidth > 0) {
+          // 文字終端が枠の右端につく位置まで左へ移動するオフセット
+          const rightEdgeOffset = -overflow;
+          const pxPerSecond = 30;
+          const scrollSec = overflow / pxPerSecond;
+          const durationSec = Math.min(20.0, Math.max(0.4, scrollSec / 0.58));
+          el.style.setProperty(
+            "--marquee-right-edge-offset",
+            `${rightEdgeOffset}px`,
+          );
+          el.style.setProperty(
+            "--marquee-duration",
+            `${durationSec.toFixed(1)}s`,
+          );
+          el.classList.add("is-overflowing");
+        }
+      });
+    };
+
     let monsterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
     let monsterAbortController: AbortController | null = null;
     let monsterRequestSeq = 0;
@@ -100,6 +134,7 @@ createApp({
         monsterResults.value = result.items;
         monsterSearchLimit.value = result.limit;
         isMonsterDropdownOpen.value = true;
+        void updateMonsterMarquee();
       } catch (err: unknown) {
         if (controller.signal.aborted || reqId !== monsterRequestSeq) return;
         console.error("モンスター検索エラー:", err);
@@ -166,6 +201,12 @@ createApp({
         monsterAbortController = null;
       }
     };
+
+    watch([isMonsterDropdownOpen, monsterResults], ([open]) => {
+      if (open) {
+        void updateMonsterMarquee();
+      }
+    });
 
     const baseHpInput = ref<string>(CONSTANTS.DEFAULT_BASE_HP_STR);
     const baseAtkInput = ref<string>(CONSTANTS.DEFAULT_BASE_ATK_STR);

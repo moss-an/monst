@@ -44,3 +44,41 @@ h3,
   outline: 1px solid rgba(255, 255, 255, 0.9);
   outline-offset: 0px;
 }
+
+/* モンスター検索候補名の横スクロール
+ * - 初期表示（0%〜18%）と末尾到達時（76%〜94%）の2回停止して読みやすくする
+ * - その後、初期位置へリセットして繰り返す
+ */
+@keyframes monster-marquee-right-edge-reset {
+  0%,
+  18% {
+    transform: translateX(0);
+    animation-timing-function: linear;
+  }
+  76%,
+  94% {
+    transform: translateX(var(--marquee-right-edge-offset, 0px));
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.monster-marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.monster-marquee-text.is-overflowing {
+  animation: monster-marquee-right-edge-reset var(--marquee-duration, 5s)
+    infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monster-marquee-text.is-overflowing {
+    animation: none;
+    transform: translateX(0);
+  }
+}
