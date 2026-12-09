@@ -5,7 +5,7 @@ export interface MonstersRouteEnv {
 }
 
 interface MonsterRow {
-  id: string;
+  id: number;
   name: string;
   sub_label: string;
   base_hp: number;
@@ -72,7 +72,7 @@ export async function handleMonstersRequest(
       .all<MonsterRow>();
 
     const items = (results ?? []).map((row) => ({
-      id: row.id,
+      id: Number(row.id),
       name: row.name,
       subLabel: row.sub_label,
       baseHp: row.base_hp,

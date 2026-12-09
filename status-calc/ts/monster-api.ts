@@ -6,7 +6,7 @@
 import { MONSTER_SEARCH_DEFAULT_LIMIT } from "./constants";
 
 export interface MonsterSearchItem {
-  id: string;
+  id: number;
   name: string;
   subLabel: string;
   baseHp: number;
@@ -36,7 +36,8 @@ function isMonsterSearchItem(item: unknown): item is MonsterSearchItem {
   if (!item || typeof item !== "object") return false;
   const record = item as Record<string, unknown>;
   return (
-    typeof record.id === "string" &&
+    typeof record.id === "number" &&
+    Number.isInteger(record.id) &&
     typeof record.name === "string" &&
     typeof record.subLabel === "string" &&
     typeof record.baseHp === "number" &&
@@ -82,8 +83,12 @@ export async function searchMonsters(
     return { items: [], limit };
   }
 
+  const items = data.items
+    .filter(isMonsterSearchItem)
+    .sort((a, b) => a.id - b.id);
+
   return {
-    items: data.items.filter(isMonsterSearchItem),
+    items,
     limit,
   };
 }
