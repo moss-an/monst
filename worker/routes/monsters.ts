@@ -72,7 +72,7 @@ export async function handleMonstersRequest(
       .all<MonsterRow>();
 
     const items = (results ?? []).map((row) => ({
-      id: Number(row.id),
+      id: row.id,
       name: row.name,
       subLabel: row.sub_label,
       baseHp: row.base_hp,
