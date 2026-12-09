@@ -88,7 +88,7 @@ createApp({
           const pxPerSecond = 65;
           const durationSec = Math.min(
             8.5,
-            Math.max(2.2, overflow / pxPerSecond),
+            Math.max(0.9, overflow / pxPerSecond),
           );
           el.style.setProperty(
             "--marquee-right-edge-offset",
