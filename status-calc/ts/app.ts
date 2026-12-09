@@ -180,6 +180,7 @@ createApp({
     const selectMonster = (item: MonsterSearchItem): void => {
       selectedMonster.value = item;
       monsterQuery.value = item.name;
+      monsterResults.value = [];
       isMonsterDropdownOpen.value = false;
       monsterSearchError.value = null;
 
