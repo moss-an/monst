@@ -19,7 +19,7 @@ const MAX_OFFSET = 10000;
 const MAX_KEYWORDS = 10;
 
 function escapeLike(value: string): string {
-  return value.replace(/[\%_]/g, (ch) => `\\${ch}`);
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
 function parseKeywords(rawQuery: string): string[] {
