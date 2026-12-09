@@ -79,22 +79,35 @@ createApp({
         el.classList.remove("is-overflowing");
         el.style.removeProperty("--marquee-right-edge-offset");
         el.style.removeProperty("--marquee-duration");
+        el.style.removeProperty("--marquee-p1");
+        el.style.removeProperty("--marquee-p2");
+        el.style.removeProperty("--marquee-p3");
         const textWidth = el.scrollWidth;
         const containerWidth = parent.clientWidth;
         const overflow = textWidth - containerWidth;
         if (overflow > 2 && textWidth > 0) {
+          // 一定のスクロール速度（px/秒）で移動時間を算出
+          // キーフレーム上で 0%->15%（初期停止）、15%->50%（往路スクロール）、
+          // 50%->65%（末尾停止）、65%->100%（復路スクロール）とする場合、
+          // 移動区間の合計比率は 0.35 + 0.35 = 0.70 となる。
+          const pxPerSecond = 30;
+          const moveDistancePx = overflow * 2; // 往路 + 復路の合計移動距離
+          const moveSec = moveDistancePx / pxPerSecond;
+          const moveRatio = 0.7;
+          const durationSec = Math.min(
+            30.0,
+            Math.max(0.5, moveSec / moveRatio),
+          );
+
           // 文字終端が枠の右端につく位置まで左へ移動するオフセット
           const rightEdgeOffset = -overflow;
-          const pxPerSecond = 30;
-          const scrollSec = overflow / pxPerSecond;
-          const durationSec = Math.min(20.0, Math.max(0.4, scrollSec / 0.58));
           el.style.setProperty(
             "--marquee-right-edge-offset",
             `${rightEdgeOffset}px`,
           );
           el.style.setProperty(
             "--marquee-duration",
-            `${durationSec.toFixed(1)}s`,
+            `${durationSec.toFixed(2)}s`,
           );
           el.classList.add("is-overflowing");
         }

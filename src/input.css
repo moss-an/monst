@@ -46,19 +46,21 @@ h3,
 }
 
 /* モンスター検索候補名の横スクロール
- * - 初期表示（0%〜18%）と末尾到達時（76%〜94%）の2回停止して読みやすくする
- * - その後、初期位置へリセットして繰り返す
+ * - 0%〜15%: 初期停止
+ * - 15%〜50%: 末尾まで一定速度で左スクロール
+ * - 50%〜65%: 末尾停止
+ * - 65%〜100%: 初期位置へ一定速度で復帰
  */
 @keyframes monster-marquee-right-edge-reset {
   0%,
-  18% {
+  15% {
     transform: translateX(0);
     animation-timing-function: linear;
   }
-  76%,
-  94% {
+  50%,
+  65% {
     transform: translateX(var(--marquee-right-edge-offset, 0px));
-    animation-timing-function: steps(1, end);
+    animation-timing-function: linear;
   }
   100% {
     transform: translateX(0);
