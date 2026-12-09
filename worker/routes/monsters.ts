@@ -5,7 +5,7 @@ export interface MonstersRouteEnv {
 }
 
 interface MonsterRow {
-  id: string;
+  id: number;
   name: string;
   sub_label: string;
   base_hp: number;
