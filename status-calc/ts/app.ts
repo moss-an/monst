@@ -85,9 +85,9 @@ createApp({
         if (overflow > 2 && textWidth > 0) {
           // 文字終端が枠の右端につく位置まで左へ移動するオフセット
           const rightEdgeOffset = -overflow;
-          const pxPerSecond = 65;
+          const pxPerSecond = 45;
           const scrollSec = overflow / pxPerSecond;
-          const durationSec = Math.min(9.0, Math.max(1.8, scrollSec / 0.58));
+          const durationSec = Math.min(11.0, Math.max(1.8, scrollSec / 0.58));
           el.style.setProperty(
             "--marquee-right-edge-offset",
             `${rightEdgeOffset}px`,
