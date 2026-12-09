@@ -7,7 +7,7 @@ export interface AssistSkillsRouteEnv {
 }
 
 interface AssistSkillRow {
-  id: string;
+  id: number;
   name: string;
   sub_label: string;
   assist_skill: string;
