@@ -79,7 +79,6 @@ createApp({
         el.classList.remove("is-overflowing");
         el.style.removeProperty("--marquee-end-x");
         el.style.removeProperty("--marquee-duration");
-        el.style.removeProperty("--marquee-scroll-end");
 
         const textWidth = el.scrollWidth;
         const containerWidth = parent.clientWidth;
@@ -88,7 +87,7 @@ createApp({
           const pxPerSecond = 35;
           const scrollDistancePx = textWidth;
           const scrollSec = scrollDistancePx / pxPerSecond;
-          const scrollRatio = 0.8;
+          const scrollRatio = 0.65;
           const durationSec = Math.min(
             40.0,
             Math.max(0.5, scrollSec / scrollRatio),
