@@ -46,14 +46,25 @@ h3,
 }
 
 /* モンスター検索候補名の横スクロール
- * - 往復せず、右から左へ一定速度で流れ続ける
+ * - 0%: 初期表示（文字先端が左端に接した状態）
+ * - 0% -> 80%: 一定速度で左へスクロールし、文字終端が枠を通り過ぎる
+ * - 80% -> 99.9%: 待機してから 100% で初期表示へ戻る
  */
-@keyframes monster-marquee-scroll-left {
+@keyframes monster-marquee-left-reset {
   0% {
-    transform: translateX(var(--marquee-start-x, 100%));
+    transform: translateX(0);
+    animation-timing-function: linear;
+  }
+  80% {
+    transform: translateX(var(--marquee-end-x, -100%));
+    animation-timing-function: steps(1, end);
+  }
+  99.9% {
+    transform: translateX(var(--marquee-end-x, -100%));
+    animation-timing-function: steps(1, end);
   }
   100% {
-    transform: translateX(var(--marquee-end-x, -100%));
+    transform: translateX(0);
   }
 }
 
@@ -64,8 +75,7 @@ h3,
 }
 
 .monster-marquee-text.is-overflowing {
-  animation: monster-marquee-scroll-left var(--marquee-duration, 6s) linear
-    infinite !important;
+  animation: monster-marquee-left-reset var(--marquee-duration, 6s) infinite !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

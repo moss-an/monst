@@ -77,23 +77,24 @@ createApp({
         const parent = el.parentElement;
         if (!parent) return;
         el.classList.remove("is-overflowing");
-        el.style.removeProperty("--marquee-start-x");
         el.style.removeProperty("--marquee-end-x");
         el.style.removeProperty("--marquee-duration");
+        el.style.removeProperty("--marquee-scroll-end");
+
         const textWidth = el.scrollWidth;
         const containerWidth = parent.clientWidth;
         const overflow = textWidth - containerWidth;
         if (overflow > 2 && textWidth > 0) {
-          // 往復せず、枠の右端（containerWidth）から左端（-textWidth）へ一定速度（px/秒）で流す
           const pxPerSecond = 35;
-          const distancePx = containerWidth + textWidth;
+          const scrollDistancePx = textWidth;
+          const scrollSec = scrollDistancePx / pxPerSecond;
+          const scrollRatio = 0.8;
           const durationSec = Math.min(
             40.0,
-            Math.max(0.5, distancePx / pxPerSecond),
+            Math.max(0.5, scrollSec / scrollRatio),
           );
 
-          el.style.setProperty("--marquee-start-x", `${containerWidth}px`);
-          el.style.setProperty("--marquee-end-x", `${-textWidth}px`);
+          el.style.setProperty("--marquee-end-x", `${-scrollDistancePx}px`);
           el.style.setProperty(
             "--marquee-duration",
             `${durationSec.toFixed(2)}s`,
