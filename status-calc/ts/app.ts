@@ -77,34 +77,23 @@ createApp({
         const parent = el.parentElement;
         if (!parent) return;
         el.classList.remove("is-overflowing");
-        el.style.removeProperty("--marquee-right-edge-offset");
+        el.style.removeProperty("--marquee-start-x");
+        el.style.removeProperty("--marquee-end-x");
         el.style.removeProperty("--marquee-duration");
-        el.style.removeProperty("--marquee-p1");
-        el.style.removeProperty("--marquee-p2");
-        el.style.removeProperty("--marquee-p3");
         const textWidth = el.scrollWidth;
         const containerWidth = parent.clientWidth;
         const overflow = textWidth - containerWidth;
         if (overflow > 2 && textWidth > 0) {
-          // 一定のスクロール速度（px/秒）で移動時間を算出
-          // キーフレーム上で 0%->15%（初期停止）、15%->50%（往路スクロール）、
-          // 50%->65%（末尾停止）、65%->100%（復路スクロール）とする場合、
-          // 移動区間の合計比率は 0.35 + 0.35 = 0.70 となる。
-          const pxPerSecond = 30;
-          const moveDistancePx = overflow * 2; // 往路 + 復路の合計移動距離
-          const moveSec = moveDistancePx / pxPerSecond;
-          const moveRatio = 0.7;
+          // 往復せず、枠の右端（containerWidth）から左端（-textWidth）へ一定速度（px/秒）で流す
+          const pxPerSecond = 35;
+          const distancePx = containerWidth + textWidth;
           const durationSec = Math.min(
-            30.0,
-            Math.max(0.5, moveSec / moveRatio),
+            40.0,
+            Math.max(0.5, distancePx / pxPerSecond),
           );
 
-          // 文字終端が枠の右端につく位置まで左へ移動するオフセット
-          const rightEdgeOffset = -overflow;
-          el.style.setProperty(
-            "--marquee-right-edge-offset",
-            `${rightEdgeOffset}px`,
-          );
+          el.style.setProperty("--marquee-start-x", `${containerWidth}px`);
+          el.style.setProperty("--marquee-end-x", `${-textWidth}px`);
           el.style.setProperty(
             "--marquee-duration",
             `${durationSec.toFixed(2)}s`,
