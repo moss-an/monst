@@ -83,9 +83,7 @@ export async function searchMonsters(
     return { items: [], limit };
   }
 
-  const items = data.items
-    .filter(isMonsterSearchItem)
-    .sort((a, b) => a.id - b.id);
+  const items = data.items.filter(isMonsterSearchItem);
 
   return {
     items,
