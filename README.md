@@ -33,7 +33,7 @@ monst/
 │   ├── head-config.ts              # 各ページのheadタグ定義
 │   └── input.css                   # スタイル
 ├── Dockerfile                      # 開発環境用Dockerイメージ定義
-├── docker-compose.yml              # Docker Compose
+├── docker-compose.yml              # 開発サーバー・単発タスク統合Docker Compose
 ├── vite.config.mts                 # Viteの設定ファイル（マルチページ対応）
 └── package.json                    # 依存関係とスクリプト定義
 ```
@@ -45,15 +45,14 @@ Docker 環境で、コンテナを使った確認やビルドを行うことが�
 1. 開発サーバーを起動します。
 
    ```bash
-   docker compose up --build
+   docker compose --profile dev up --build
    ```
 
 2. ターミナルで表示されたローカルURL（例: `http://localhost:5173`）にアクセスします。
 
 3. ビルドエラーが起こらないかの確認は、以下のコマンドで可能です。
    ```bash
-   docker compose --profile build up --build --abort-on-container-exit
-   docker compose --profile build rm -f
+   docker compose -p monst-build --profile build up --build --abort-on-container-exit && docker compose -p monst-build --profile build rm -f
    ```
 
 ### VS Code（Dev Containers）を使った開発
@@ -74,8 +73,7 @@ Webフォントの軽量化のため、サイト内で使用している文字�
 PR 作成時や `main` ブランチへの push 時には、GitHub Actions によって差分チェックが自動実行されます。
 
 ```bash
-docker compose --profile font-subset up --build --abort-on-container-exit
-docker compose --profile font-subset rm -f
+docker compose -p monst-font-subset --profile font-subset up --build --abort-on-container-exit && docker compose -p monst-font-subset --profile font-subset rm -f
 ```
 
 ## ツール一覧の仕組み

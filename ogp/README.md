@@ -3,6 +3,5 @@
 プロジェクトルートで以下を実行すると、`public/ogp.png` を生成します。
 
 ```bash
-docker compose --profile ogp up --build --abort-on-container-exit
-docker compose --profile ogp rm -f
+docker compose -p monst-ogp --profile ogp up --build --abort-on-container-exit && docker compose -p monst-ogp --profile ogp rm -f
 ```

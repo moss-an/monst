@@ -6,8 +6,7 @@
 - `apple-touch-icon.png`: iOS Safari のお気に入りやホーム画面追加時に表示されるアイコンです。
 
 ```bash
-docker compose --profile icon up --build --abort-on-container-exit
-docker compose --profile icon rm -f
+docker compose -p monst-icon --profile icon up --build --abort-on-container-exit && docker compose -p monst-icon --profile icon rm -f
 ```
 
 ## GitHub Pages によるサブディレクトリ運用時の注意

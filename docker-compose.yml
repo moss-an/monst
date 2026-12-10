@@ -1,6 +1,7 @@
 services:
   # 開発サーバー構築用 (http://localhost:5173)
   dev:
+    profiles: ["dev"]
     build: .
     image: monst-dev
     ports:

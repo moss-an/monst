@@ -4,6 +4,7 @@
   "name": "Monst Dev Environment",
   "dockerComposeFile": "../docker-compose.yml",
   "service": "dev",
+  "runServices": ["dev"],
   "workspaceFolder": "/app",
   "customizations": {
     "vscode": {
