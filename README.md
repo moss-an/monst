@@ -33,7 +33,7 @@ monst/
 │   ├── head-config.ts              # 各ページのheadタグ定義
 │   └── input.css                   # スタイル
 ├── Dockerfile                      # 開発環境用Dockerイメージ定義
-├── docker-compose.yml              # 開発サーバー・単発タスク統合Docker Compose
+├── docker-compose.yml              # Docker Compose
 ├── vite.config.mts                 # Viteの設定ファイル（マルチページ対応）
 └── package.json                    # 依存関係とスクリプト定義
 ```
