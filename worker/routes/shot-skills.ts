@@ -6,6 +6,8 @@ export interface ShotSkillsRouteEnv {
   ENABLE_DYNAMIC_FEATURES?: string;
 }
 
+export type SortOrder = "asc" | "desc";
+
 interface ShotSkillRow {
   id: number;
   name: string;
@@ -38,6 +40,10 @@ function parseOffset(rawOffset: string | null): number {
   return Math.min(parsed, MAX_OFFSET);
 }
 
+function parseSortOrder(rawOrder: string | null): SortOrder {
+  return rawOrder === "asc" ? "asc" : "desc";
+}
+
 export async function handleShotSkillsRequest(
   request: Request,
   url: URL,
@@ -54,6 +60,8 @@ export async function handleShotSkillsRequest(
   const rawQuery = url.searchParams.get("q") ?? "";
   const keywords = parseKeywords(rawQuery);
   const offset = parseOffset(url.searchParams.get("offset"));
+  const order = parseSortOrder(url.searchParams.get("order"));
+  const orderClause = order === "asc" ? "ORDER BY id ASC" : "ORDER BY id DESC";
   const fetchLimit = DEFAULT_LIMIT + 1;
 
   try {
@@ -65,7 +73,7 @@ export async function handleShotSkillsRequest(
           `SELECT id, name, sub_label, assist_skill, shot_skill
            FROM monsters
            WHERE TRIM(shot_skill) != ''
-           ORDER BY id DESC
+           ${orderClause}
            LIMIT ?1 OFFSET ?2`,
         )
         .bind(fetchLimit, offset)
@@ -92,7 +100,7 @@ export async function handleShotSkillsRequest(
            FROM monsters
            WHERE TRIM(shot_skill) != ''
              AND ${clauses.join(" AND ")}
-           ORDER BY id DESC
+           ${orderClause}
            LIMIT ?${limitIdx} OFFSET ?${offsetIdx}`;
 
       const res = await env.monst_db

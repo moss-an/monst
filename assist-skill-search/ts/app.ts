@@ -11,6 +11,8 @@ import {
   SEARCH_DEBOUNCE_MS,
 } from "./constants";
 
+export type SortOrder = "asc" | "desc";
+
 export interface AssistSkillItem {
   id: number;
   name: string;
@@ -45,6 +47,7 @@ createApp({
         : false;
 
     const query = ref("");
+    const sortOrder = ref<SortOrder>("desc");
     const items = ref<AssistSkillItem[]>([]);
     const hasMore = ref(false);
     const isLoading = ref(false);
@@ -55,6 +58,7 @@ createApp({
 
     const fetchAssistSkills = async (
       q: string,
+      order: SortOrder,
       options: { offset?: number; append?: boolean } = {},
     ) => {
       if (!isDynamicFeaturesEnabled) return;
@@ -81,6 +85,7 @@ createApp({
         if (trimmed) {
           params.set("q", trimmed);
         }
+        params.set("order", order);
         if (offset > 0) {
           params.set("offset", String(offset));
         }
@@ -130,6 +135,10 @@ createApp({
       }
     };
 
+    const toggleSortOrder = () => {
+      sortOrder.value = sortOrder.value === "asc" ? "desc" : "asc";
+    };
+
     const loadMore = () => {
       if (
         !isDynamicFeaturesEnabled ||
@@ -139,7 +148,7 @@ createApp({
       ) {
         return;
       }
-      void fetchAssistSkills(query.value, {
+      void fetchAssistSkills(query.value, sortOrder.value, {
         offset: items.value.length,
         append: true,
       });
@@ -149,23 +158,39 @@ createApp({
       watch(query, (nextQuery) => {
         window.clearTimeout(debounceTimer);
         debounceTimer = window.setTimeout(() => {
-          void fetchAssistSkills(nextQuery, { offset: 0, append: false });
+          void fetchAssistSkills(nextQuery, sortOrder.value, {
+            offset: 0,
+            append: false,
+          });
         }, SEARCH_DEBOUNCE_MS);
       });
 
+      watch(sortOrder, (nextOrder) => {
+        window.clearTimeout(debounceTimer);
+        void fetchAssistSkills(query.value, nextOrder, {
+          offset: 0,
+          append: false,
+        });
+      });
+
       onMounted(() => {
-        void fetchAssistSkills("", { offset: 0, append: false });
+        void fetchAssistSkills("", sortOrder.value, {
+          offset: 0,
+          append: false,
+        });
       });
     }
 
     return {
       isDynamicFeaturesEnabled,
       query,
+      sortOrder,
       items,
       hasMore,
       isLoading,
       isLoadingMore,
       errorMessage,
+      toggleSortOrder,
       loadMore,
     };
   },
