@@ -5,5 +5,6 @@
 見出し文言やツール一覧（`src/tools.ts`）を追加・変更した場合は、再度実行してください。
 
 ```bash
-docker compose -f docker-compose.font-subset.yml up --build
+docker compose --profile font-subset up --build --abort-on-container-exit
+docker compose --profile font-subset rm -f
 ```

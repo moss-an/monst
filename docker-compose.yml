@@ -1,5 +1,5 @@
-# ローカル環境での開発サーバー構築用 (http://localhost:5173)
 services:
+  # 開発サーバー構築用 (http://localhost:5173)
   dev:
     build: .
     image: monst-dev
@@ -11,3 +11,45 @@ services:
       - .:/app
       - /app/node_modules
     command: npm run dev -- --host
+
+  # 本番環境と同じビルド成果物作成用
+  builder:
+    profiles: ["build"]
+    build: .
+    image: monst-build
+    environment:
+      ENABLE_DYNAMIC_FEATURES: "true" # 動的機能の有効/無効
+    volumes:
+      - ./dist:/app/dist
+    command: npm run build
+
+  # フォントサブセット生成用
+  font-subset:
+    profiles: ["font-subset"]
+    build:
+      context: .
+      dockerfile: font-subset/Dockerfile.font-subset
+    image: monst-font-subset
+    volumes:
+      - .:/workspace
+    restart: "no"
+
+  # アイコン画像作成用
+  icon:
+    profiles: ["icon"]
+    build:
+      context: .
+      dockerfile: icon/Dockerfile.icon
+    image: monst-icon
+    volumes:
+      - .:/app
+
+  # OGP画像作成用
+  ogp:
+    profiles: ["ogp"]
+    build:
+      context: .
+      dockerfile: ogp/Dockerfile.ogp
+    image: monst-ogp
+    volumes:
+      - .:/app
