@@ -133,15 +133,21 @@ docker compose -f docker-compose.font-subset.yml up --build
 フロントエンドの動的機能は、Vite のビルド時環境変数 `ENABLE_DYNAMIC_FEATURES` によって制御されます。
 
 - **`ENABLE_DYNAMIC_FEATURES="true"`**:
+
   動的機能を有効化してビルドします。
+
 - **`ENABLE_DYNAMIC_FEATURES="false"`**:
+
   動的機能を無効化してビルドします。GitHub Pages などの静的配信環境向けです。
 
 ## CI/CD
 
 - **`main` ブランチ push 時**:
+
   Cloudflare Workers に本番デプロイされます。
+
 - **PR 作成・更新時**:
+
   Cloudflare Workers にプレビューデプロイされ、PR にプレビュー URL をコメントします。
 
 `.github/workflows/deploy-github-pages.yml` は GitHub Pages におけるデプロイ用であり、配信基盤の移行に伴い無効化しています。
