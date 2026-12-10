@@ -50,7 +50,7 @@ createApp({
     const sortOrder = ref<SortOrder>("desc");
     const items = ref<ShotSkillItem[]>([]);
     const hasMore = ref(false);
-    const isLoading = ref(false);
+    const isLoading = ref(isDynamicFeaturesEnabled);
     const isLoadingMore = ref(false);
     const errorMessage = ref("");
     let activeController: AbortController | null = null;
