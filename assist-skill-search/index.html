@@ -33,13 +33,13 @@
             >
               キーワード検索（空白区切りで AND 検索）
             </label>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex gap-2">
               <input
                 id="assist-skill-query"
                 v-model="query"
                 type="text"
                 placeholder="例: SS 短縮 マサムネ"
-                class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
               />
               <button
                 v-if="query"
@@ -49,14 +49,6 @@
               >
                 クリア
               </button>
-              <button
-                type="button"
-                @click="toggleSortOrder"
-                :aria-pressed="sortOrder === 'desc'"
-                class="px-3 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-sm font-medium text-amber-300 transition shrink-0"
-              >
-                No. {{ sortOrder === "asc" ? "昇順 ↑" : "降順 ↓" }}
-              </button>
             </div>
           </section>
 
@@ -64,10 +56,23 @@
             class="bg-slate-800 p-4 sm:p-5 rounded-xl border border-slate-700 space-y-3"
           >
             <div
-              class="flex items-center justify-between text-xs sm:text-sm text-slate-400"
+              class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-400"
             >
               <span>検索結果</span>
-              <span>{{ items.length }} 件表示中</span>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400">並び替え:</span>
+                  <button
+                    type="button"
+                    @click="toggleSortOrder"
+                    :aria-pressed="sortOrder === 'desc'"
+                    class="h-9 sm:h-8 inline-flex items-center px-2 rounded border bg-amber-500/20 text-amber-300 border-amber-500/50 transition cursor-pointer"
+                  >
+                    No. {{ sortOrder === "asc" ? "▲" : "▼" }}
+                  </button>
+                </div>
+                <span>{{ items.length }} 件表示中</span>
+              </div>
             </div>
 
             <p v-if="isLoading" class="text-sm text-amber-300 py-4">
