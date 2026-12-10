@@ -47,7 +47,7 @@ createApp({
         : false;
 
     const query = ref("");
-    const sortOrder = ref<SortOrder>("asc");
+    const sortOrder = ref<SortOrder>("desc");
     const items = ref<ShotSkillItem[]>([]);
     const hasMore = ref(false);
     const isLoading = ref(false);
