@@ -33,13 +33,13 @@
             >
               キーワード検索（空白区切りで AND 検索）
             </label>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <input
                 id="shot-skill-query"
                 v-model="query"
                 type="text"
                 placeholder="例: 弱点 マサムネ"
-                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
+                class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100"
               />
               <button
                 v-if="query"
@@ -48,6 +48,14 @@
                 class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-slate-200 transition"
               >
                 クリア
+              </button>
+              <button
+                type="button"
+                @click="toggleSortOrder"
+                :aria-pressed="sortOrder === 'desc'"
+                class="px-3 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-sm font-medium text-amber-300 transition shrink-0"
+              >
+                No. {{ sortOrder === "asc" ? "昇順 ↑" : "降順 ↓" }}
               </button>
             </div>
           </section>
