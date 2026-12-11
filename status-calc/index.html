@@ -148,7 +148,9 @@
               <p v-if="selectedMonster" class="text-xs text-emerald-300/90">
                 <span>
                   選択中: {{ selectedMonster.name }}
-                  <span v-if="selectedMonster.subLabel" class="text-slate-400"
+                  <span
+                    v-if="selectedMonster.subLabel"
+                    class="text-slate-300/90"
                     >（{{ selectedMonster.subLabel }}）</span
                   >
                 </span>
