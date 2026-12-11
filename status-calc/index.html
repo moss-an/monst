@@ -146,13 +146,17 @@
               </div>
 
               <p v-if="selectedMonster" class="text-xs text-emerald-300/90">
-                選択中: {{ selectedMonster.name }}
-                <span v-if="selectedMonster.subLabel" class="text-slate-400"
-                  >（{{ selectedMonster.subLabel }}）</span
-                >
-                — HP {{ selectedMonster.baseHp }} / 攻撃力 {{
-                selectedMonster.baseAtk }} / スピード {{
-                selectedMonster.baseSpd.toFixed(2) }}
+                <span>
+                  選択中: {{ selectedMonster.name }}
+                  <span v-if="selectedMonster.subLabel" class="text-slate-400"
+                    >（{{ selectedMonster.subLabel }}）</span
+                  >
+                </span>
+                <span class="block text-slate-300/90 font-mono mt-0.5">
+                  HP {{ selectedMonster.baseHp }} / 攻撃力 {{
+                  selectedMonster.baseAtk }} / スピード {{
+                  selectedMonster.baseSpd.toFixed(2) }}
+                </span>
               </p>
 
               <p v-if="monsterSearchError" class="text-xs text-rose-400">
