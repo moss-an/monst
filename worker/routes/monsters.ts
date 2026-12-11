@@ -63,7 +63,7 @@ export async function handleMonstersRequest(
     const sql = `SELECT id, name, sub_label, base_hp, base_atk, base_spd
          FROM monsters
          WHERE ${clauses.join(" AND ")}
-         ORDER BY id ASC
+         ORDER BY id DESC
          LIMIT ?${limitIdx}`;
 
     const { results } = await env.monst_db
