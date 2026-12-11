@@ -14,7 +14,7 @@ services:
     command: npm run dev -- --host
 
   # 本番環境と同じビルド成果物作成用
-  builder:
+  build:
     profiles: ["build"]
     build: .
     image: monst-build
