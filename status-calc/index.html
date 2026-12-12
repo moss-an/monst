@@ -92,16 +92,13 @@
             v-if="restoredShareMeta.title"
             class="text-sm sm:text-base text-slate-100 font-semibold break-words"
           >
-            <span class="text-xs font-normal text-slate-400 mr-1.5"
-              >ラベル:</span
-            >{{ restoredShareMeta.title }}
+            {{ restoredShareMeta.title }}
           </p>
           <p
             v-if="restoredShareMeta.memo"
             class="text-xs sm:text-sm text-slate-300 whitespace-pre-wrap break-words leading-relaxed"
           >
-            <span class="text-xs text-slate-400 mr-1.5">メモ:</span>{{
-            restoredShareMeta.memo }}
+            {{ restoredShareMeta.memo }}
           </p>
         </section>
 
