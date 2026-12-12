@@ -47,7 +47,7 @@ export default {
       return handleStatusSharesRequest(request, url, env);
     }
 
-    if (/^\/s\/[0-9A-Za-z_-]+$/.test(url.pathname)) {
+    if (/^\/status-calc\/s\/[0-9A-Za-z_-]+\/?$/.test(url.pathname)) {
       if (!isDynamicFeaturesEnabled(env)) {
         return new Response("Not Found", { status: 404 });
       }

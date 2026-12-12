@@ -47,7 +47,7 @@ export interface GetStatusShareResponse {
 }
 
 export function extractShareIdFromPathname(pathname: string): string | null {
-  const match = pathname.match(/^\/s\/([0-9A-Za-z_-]+)\/?$/);
+  const match = pathname.match(/^\/status-calc\/s\/([0-9A-Za-z_-]+)\/?$/);
   return match ? match[1] : null;
 }
 

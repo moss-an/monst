@@ -148,7 +148,7 @@ async function handleCreateShare(
       return Response.json(
         {
           id,
-          url: `/s/${id}`,
+          url: `/status-calc/s/${id}`,
           createdAt: now,
           expiresAt,
         },
