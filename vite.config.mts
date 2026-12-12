@@ -29,7 +29,7 @@ export default defineConfig({
   define: {
     __ENABLE_DYNAMIC_FEATURES__: JSON.stringify(enableDynamicFeatures),
   },
-  base: "./",
+  base: enableDynamicFeatures ? "/" : "./",
   plugins: [vue(), tailwindcss(), createSeoHeadPlugin()],
   resolve: {
     alias: {

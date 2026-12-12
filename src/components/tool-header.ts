@@ -22,9 +22,20 @@ function isPathMatched(
 
   if (normalizedCurrent.length < targetSegments.length) return false;
 
-  const offset = normalizedCurrent.length - targetSegments.length;
+  // 末尾一致（通常ページ / index.html）
+  const tailOffset = normalizedCurrent.length - targetSegments.length;
+  let tailMatched = true;
   for (let i = 0; i < targetSegments.length; i++) {
-    if (normalizedCurrent[offset + i] !== targetSegments[i]) {
+    if (normalizedCurrent[tailOffset + i] !== targetSegments[i]) {
+      tailMatched = false;
+      break;
+    }
+  }
+  if (tailMatched) return true;
+
+  // 先頭一致（ツール配下の共有URLなど /<tool>/s/<id>）
+  for (let i = 0; i < targetSegments.length; i++) {
+    if (normalizedCurrent[i] !== targetSegments[i]) {
       return false;
     }
   }
