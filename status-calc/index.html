@@ -84,23 +84,26 @@
 
       <main class="space-y-4 sm:space-y-6">
         <!-- 共有URLのラベル・メモ表示（ENABLE_DYNAMIC_FEATURES 有効時かつ入力がある場合のみ表示） -->
-        <div
+        <section
           v-if="isDynamicFeaturesEnabled && restoredShareMeta && (restoredShareMeta.title || restoredShareMeta.memo)"
-          class="bg-slate-900/50 border border-slate-700/60 rounded-xl px-4 py-3 text-xs sm:text-sm space-y-1"
+          class="bg-slate-800 p-4 sm:p-5 rounded-xl border border-slate-700 space-y-1.5"
         >
           <p
             v-if="restoredShareMeta.title"
-            class="text-slate-200 font-medium break-words"
+            class="text-sm sm:text-base text-slate-100 font-semibold break-words"
           >
-            {{ restoredShareMeta.title }}
+            <span class="text-xs font-normal text-slate-400 mr-1.5"
+              >ラベル:</span
+            >{{ restoredShareMeta.title }}
           </p>
           <p
             v-if="restoredShareMeta.memo"
-            class="text-slate-400 text-xs whitespace-pre-wrap break-words leading-relaxed"
+            class="text-xs sm:text-sm text-slate-300 whitespace-pre-wrap break-words leading-relaxed"
           >
-            {{ restoredShareMeta.memo }}
+            <span class="text-xs text-slate-400 mr-1.5">メモ:</span>{{
+            restoredShareMeta.memo }}
           </p>
-        </div>
+        </section>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <!-- 1. ステータス・許容範囲設定 -->
