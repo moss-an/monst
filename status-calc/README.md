@@ -6,4 +6,4 @@
 
 ## わくわくの実マスタのメンテナンス方法
 
-`ts/fruits.ts` の `FRUIT_CATEGORY_MASTER` に配列要素を追加・編集するだけで、型定義・UIの選択ボタン・計算ロジックのすべてに自動反映されます。
+`ts/fruits.ts` の `FRUIT_CATEGORY_MASTER` の配列要素を編集するだけで自動反映されます。
