@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "./preload.css";
+
+/* Reggae One フォントの定義 */
+@font-face {
+  font-family: "Reggae One";
+  src: url("/fonts/reggae-one-subset.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@theme {
+  --font-reggae: "Reggae One", cursive, sans-serif;
+}
+h1,
+h2,
+h3,
+.site-title,
+.section-subtitle {
+  font-family: var(--font-reggae);
+  /* ブラウザによる強制的な二重太字を解除 */
+  font-weight: normal !important;
+  font-synthesis-weight: none;
+}
+
+@layer base {
+  body {
+    /* 全ページ共通のレイアウト */
+    @apply bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between font-sans;
+  }
+
+  /* スマホ表示時のフォームフォーカスによる自動ズーム防止 */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* 全ページ共通のフォーカス枠 */
+*:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 0px;
+}
+
+/* モンスター検索候補名の横スクロール
+ * - 0%〜15%: 初期表示で待機
+ * - 15%〜99.9%: 一定速度で左へスクロールし、文字列右端が枠の左端に到達する
+ * - 99.9%〜100%: ほぼ瞬時に初期表示へ戻る（終端での空白/非表示時間をなくす）
+ */
+@keyframes monster-marquee-left-reset {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: steps(1, end);
+  }
+  15% {
+    transform: translateX(0);
+    animation-timing-function: linear;
+  }
+  99.9% {
+    transform: translateX(var(--marquee-end-x, -100%));
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.monster-marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.monster-marquee-text.is-overflowing {
+  animation: monster-marquee-left-reset var(--marquee-duration, 6s) infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monster-marquee-text.is-overflowing {
+    animation: none;
+    transform: translateX(0);
+  }
+}
