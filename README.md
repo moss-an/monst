@@ -122,7 +122,7 @@ docker compose -p monst-font-subset --profile font-subset up --build --abort-on-
 
 ## Vite のマルチページ自動検出
 
-`vite.config.mts` では `fast-glob` を使用して、リポジトリ内のすべての `index.html` を自動的に検出し、ビルドのエントリーポイント（`rollupOptions.input`）として登録する設定になっています。
+`vite.config.mts` では `fast-glob` を使用して、リポジトリ内のすべての `index.html` を自動的に検出し、ビルドのエントリーポイントとして登録する設定になっています。
 
 新しいツールやサブページを追加する際は、新規ディレクトリを作成してその中に `index.html` を配置するだけで自動的にビルド対象に含まれるため、`vite.config.mts` を手動で書き換える必要はありません。
 
