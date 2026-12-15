@@ -244,7 +244,7 @@ export async function exportSearchResultImage({
     "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
   const rangeEnd = rangeStart + rowsToDraw.length - 1;
-  const exportRangeLabel = `${rangeStart.toLocaleString()}〜${rangeEnd.toLocaleString()}件表示`;
+  const exportRangeLabel = `${rangeStart.toLocaleString()}〜${rangeEnd.toLocaleString()}件目表示`;
   const conditionItems = buildConditionSummaryLines(condition);
 
   const condLabelColWidth = 150;
@@ -355,7 +355,7 @@ export async function exportSearchResultImage({
   ctx.font = `bold 15px ${fontFamily}`;
   ctx.textAlign = "left";
   ctx.fillText(
-    `検索結果（全 ${totalCount.toLocaleString()} 件中 ${exportRangeLabel}）`,
+    `検索結果（全${totalCount.toLocaleString()}件中 ${exportRangeLabel}）`,
     padding + 16,
     cursorY + 13,
   );
