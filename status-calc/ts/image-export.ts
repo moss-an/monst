@@ -244,7 +244,7 @@ export async function exportSearchResultImage({
     "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
   const rangeEnd = rangeStart + rowsToDraw.length - 1;
-  const exportRangeLabel = `表示中 ${rangeStart.toLocaleString()}〜${rangeEnd.toLocaleString()}件`;
+  const exportRangeLabel = `${rangeStart.toLocaleString()}〜${rangeEnd.toLocaleString()}件表示`;
   const conditionItems = buildConditionSummaryLines(condition);
 
   const condLabelColWidth = 150;
