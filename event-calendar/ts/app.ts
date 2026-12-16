@@ -5,13 +5,11 @@
 
 import { createApp, ref, computed, onMounted } from "vue";
 import {
-  CATEGORY_FILTERS,
   CATEGORY_LABEL_MAP,
   DEFAULT_WINDOW_DAYS,
   EVENTS_API_ENDPOINT,
   WEEKDAY_LABELS,
   type CalendarViewMode,
-  type CategoryFilter,
   type EventCategory,
 } from "./constants";
 import {
@@ -34,9 +32,9 @@ interface EventsApiResponse {
 }
 
 const ORDERED_CATEGORIES: readonly EventCategory[] = [
-  "gacha",
   "quest",
   "campaign",
+  "gacha",
   "character",
   "other",
 ];
@@ -63,7 +61,16 @@ createApp({
     // 週表示・月表示いずれも先頭は今日を基準にする
     const anchorDateKey = ref<string>(toJstDateKey(new Date()));
     const viewMode = ref<CalendarViewMode>("week");
-    const selectedCategory = ref<CategoryFilter>("all");
+
+    // 「すべて」は廃止し、各カテゴリのON/OFFを個別に管理（初期状態はすべてON）
+    const enabledCategories = ref<Record<EventCategory, boolean>>({
+      quest: true,
+      campaign: true,
+      gacha: true,
+      character: true,
+      other: true,
+    });
+
     const selectedEvent = ref<CalendarEventItem | null>(null);
     const collapsedCategories = ref<Record<string, boolean>>({});
 
@@ -71,6 +78,15 @@ createApp({
     const generatedAt = ref<string | null>(null);
     const isLoading = ref<boolean>(isDynamicFeaturesEnabled);
     const errorMessage = ref<string>("");
+
+    const categoryToggleItems = computed(() =>
+      ORDERED_CATEGORIES.map((cat) => ({
+        key: cat,
+        label: CATEGORY_LABEL_MAP[cat].label,
+        dotClass: CATEGORY_LABEL_MAP[cat].dotClass,
+        enabled: enabledCategories.value[cat],
+      })),
+    );
 
     const timelineColumns = computed(() => {
       if (viewMode.value === "week") {
@@ -93,27 +109,20 @@ createApp({
       const last = cols[cols.length - 1];
       const [, fm, fd] = first.dateKey.split("-").map(Number);
       const [, lm, ld] = last.dateKey.split("-").map(Number);
-      if (viewMode.value === "month") {
-        return `${fm}/${fd} 〜 ${lm}/${ld}（${cols.length}日間）`;
-      }
       return `${fm}/${fd} 〜 ${lm}/${ld}`;
     });
 
-    const filteredEvents = computed(() => {
-      if (selectedCategory.value === "all") return events.value;
-      return events.value.filter(
-        (ev) => ev.category === selectedCategory.value,
-      );
-    });
+    const filteredEvents = computed(() =>
+      events.value.filter((ev) => enabledCategories.value[ev.category] ?? true),
+    );
 
     const timelineGroups = computed<TimelineCategoryGroup[]>(() => {
       const cols = timelineColumns.value;
-      const categoriesToShow: EventCategory[] =
-        selectedCategory.value === "all"
-          ? [...ORDERED_CATEGORIES]
-          : [selectedCategory.value];
+      const activeCategories = ORDERED_CATEGORIES.filter(
+        (cat) => enabledCategories.value[cat],
+      );
 
-      return categoriesToShow
+      return activeCategories
         .map((cat) => {
           const meta = CATEGORY_LABEL_MAP[cat] ?? CATEGORY_LABEL_MAP.other;
           const rows = filteredEvents.value
@@ -143,6 +152,19 @@ createApp({
       return `最終更新: ${formatJstDateTime(generatedAt.value)} (JST)`;
     });
 
+    function toggleCategoryFilter(category: EventCategory): void {
+      enabledCategories.value = {
+        ...enabledCategories.value,
+        [category]: !enabledCategories.value[category],
+      };
+      if (
+        selectedEvent.value &&
+        !enabledCategories.value[selectedEvent.value.category]
+      ) {
+        selectedEvent.value = null;
+      }
+    }
+
     function isCategoryCollapsed(category: EventCategory): boolean {
       return Boolean(collapsedCategories.value[category]);
     }
@@ -165,15 +187,15 @@ createApp({
     ): string {
       const baseMap: Record<EventCategory, string> = {
         quest:
-          "bg-gradient-to-r from-rose-700/85 via-rose-800/80 to-rose-900/85 border-rose-400/65 text-rose-50 hover:from-rose-600/90 hover:to-rose-800/90",
+          "bg-gradient-to-r from-rose-700/90 via-rose-800/85 to-rose-900/90 border-rose-400/70 text-rose-50 hover:from-rose-600/95 hover:to-rose-800/95",
         campaign:
-          "bg-gradient-to-r from-emerald-700/85 via-emerald-800/80 to-emerald-900/85 border-emerald-400/65 text-emerald-50 hover:from-emerald-600/90 hover:to-emerald-800/90",
+          "bg-gradient-to-r from-emerald-700/90 via-emerald-800/85 to-emerald-900/90 border-emerald-400/70 text-emerald-50 hover:from-emerald-600/95 hover:to-emerald-800/95",
         gacha:
-          "bg-gradient-to-r from-amber-700/85 via-amber-800/80 to-amber-900/85 border-amber-400/65 text-amber-50 hover:from-amber-600/90 hover:to-amber-800/90",
+          "bg-gradient-to-r from-amber-700/90 via-amber-800/85 to-amber-900/90 border-amber-400/70 text-amber-50 hover:from-amber-600/95 hover:to-amber-800/95",
         character:
-          "bg-gradient-to-r from-sky-700/85 via-sky-800/80 to-sky-900/85 border-sky-400/65 text-sky-50 hover:from-sky-600/90 hover:to-sky-800/90",
+          "bg-gradient-to-r from-sky-700/90 via-sky-800/85 to-sky-900/90 border-sky-400/70 text-sky-50 hover:from-sky-600/95 hover:to-sky-800/95",
         other:
-          "bg-gradient-to-r from-violet-700/85 via-violet-800/80 to-violet-900/85 border-violet-400/65 text-violet-50 hover:from-violet-600/90 hover:to-violet-800/90",
+          "bg-gradient-to-r from-violet-700/90 via-violet-800/85 to-violet-900/90 border-violet-400/70 text-violet-50 hover:from-violet-600/95 hover:to-violet-800/95",
       };
       const cls = baseMap[category] ?? baseMap.other;
       return isSelected ? `${cls} ring-2 ring-amber-300 border-amber-200` : cls;
@@ -256,14 +278,13 @@ createApp({
 
     return {
       isDynamicFeaturesEnabled,
-      categoryFilters: CATEGORY_FILTERS,
+      categoryToggleItems,
       weekdayLabels: WEEKDAY_LABELS,
       yearLabel,
       todayKey,
       anchorDateKey,
       selectedEvent,
       viewMode,
-      selectedCategory,
       headingLabel,
       timelineColumns,
       timelineGroups,
@@ -271,6 +292,7 @@ createApp({
       updatedLabel,
       isLoading,
       errorMessage,
+      toggleCategoryFilter,
       isCategoryCollapsed,
       toggleCategoryCollapse,
       getCategoryMeta,

@@ -6,11 +6,11 @@
   <body>
     <div
       id="app"
-      class="max-w-6xl mx-auto px-3 sm:px-6 md:px-8 py-6 space-y-4 sm:space-y-6 w-full flex-grow preload-hidden"
+      class="max-w-6xl mx-auto px-2.5 sm:px-6 md:px-8 py-4 sm:py-6 space-y-3 sm:space-y-5 w-full flex-grow preload-hidden"
     >
       <header></header>
 
-      <main class="space-y-4 sm:space-y-6 pb-8">
+      <main class="space-y-3 sm:space-y-5 pb-28">
         <section
           v-if="!isDynamicFeaturesEnabled"
           class="bg-slate-800 p-4 sm:p-6 rounded-xl border border-slate-700 space-y-2 text-center"
@@ -24,37 +24,37 @@
         </section>
 
         <template v-else>
-          <!-- 操作バー：週/月切替・日付移動・カテゴリ絞り込み -->
+          <!-- 操作バー：日付移動・週/月切替・カテゴリ個別ON/OFF -->
           <section
-            class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 sm:p-4 space-y-3 shadow-lg"
+            class="bg-slate-900/95 border border-slate-700/80 rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-lg"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
                 <button
                   type="button"
                   @click="goPrev"
-                  class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm text-slate-200 transition cursor-pointer"
+                  class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm text-slate-200 transition cursor-pointer"
                 >
                   ◀ 前へ
                 </button>
                 <button
                   type="button"
                   @click="goToday"
-                  class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-xs sm:text-sm text-amber-300 font-semibold transition cursor-pointer"
+                  class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-xs sm:text-sm text-amber-300 font-semibold transition cursor-pointer"
                 >
                   今日
                 </button>
                 <button
                   type="button"
                   @click="goNext"
-                  class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm text-slate-200 transition cursor-pointer"
+                  class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm text-slate-200 transition cursor-pointer"
                 >
                   次へ ▶
                 </button>
               </div>
 
               <div
-                class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-700"
+                class="inline-flex rounded-lg bg-slate-950 p-0.5 sm:p-1 border border-slate-700"
                 role="group"
                 aria-label="表示モード切替"
               >
@@ -62,7 +62,7 @@
                   type="button"
                   @click="viewMode = 'week'"
                   :class="[
-                    'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
+                    'px-2.5 sm:px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
                     viewMode === 'week'
                       ? 'bg-amber-400 text-slate-950 font-bold'
                       : 'text-slate-300 hover:text-white',
@@ -74,7 +74,7 @@
                   type="button"
                   @click="viewMode = 'month'"
                   :class="[
-                    'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
+                    'px-2.5 sm:px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
                     viewMode === 'month'
                       ? 'bg-amber-400 text-slate-950 font-bold'
                       : 'text-slate-300 hover:text-white',
@@ -90,15 +90,16 @@
             >
               <div class="flex flex-wrap gap-1.5">
                 <button
-                  v-for="cat in categoryFilters"
+                  v-for="cat in categoryToggleItems"
                   :key="cat.key"
                   type="button"
-                  @click="selectedCategory = cat.key"
+                  @click="toggleCategoryFilter(cat.key)"
+                  :aria-pressed="cat.enabled"
                   :class="[
-                    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
-                    selectedCategory === cat.key
-                      ? 'bg-amber-300/20 text-amber-200 border-amber-300/70'
-                      : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-slate-500',
+                    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium border transition cursor-pointer',
+                    cat.enabled
+                      ? 'bg-slate-800 text-slate-100 border-amber-300/60'
+                      : 'bg-slate-900/50 text-slate-500 border-slate-800 opacity-65',
                   ]"
                 >
                   <span :class="['w-2 h-2 rounded-full', cat.dotClass]"></span>
@@ -106,10 +107,7 @@
                 </button>
               </div>
 
-              <p
-                v-if="updatedLabel"
-                class="text-[11px] sm:text-xs text-slate-400"
-              >
+              <p v-if="updatedLabel" class="text-[11px] text-slate-400">
                 {{ updatedLabel }}
               </p>
             </div>
@@ -118,16 +116,16 @@
           <!-- ローディング / エラー -->
           <section
             v-if="isLoading"
-            class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-8 text-center text-sm text-slate-300"
+            class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-6 text-center text-xs sm:text-sm text-slate-300"
           >
             イベントデータを読み込み中...
           </section>
 
           <section
             v-else-if="errorMessage"
-            class="bg-rose-950/40 border border-rose-700/60 rounded-xl p-6 text-center space-y-3"
+            class="bg-rose-950/40 border border-rose-700/60 rounded-xl p-5 text-center space-y-3"
           >
-            <p class="text-sm text-rose-200">{{ errorMessage }}</p>
+            <p class="text-xs sm:text-sm text-rose-200">{{ errorMessage }}</p>
             <button
               type="button"
               @click="fetchEvents"
@@ -140,57 +138,60 @@
           <!-- 横型スケジュールタイムライン -->
           <section
             v-else
-            class="bg-slate-950/95 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
+            class="bg-slate-950 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
           >
             <div class="overflow-x-auto">
+              <!-- スマホは左ラベルを最小幅（76px）にして日付列を広く確保、PCは160px -->
               <div
-                :class="viewMode === 'month' ? 'min-w-[920px]' : 'min-w-[680px]'"
+                :class="[
+                  viewMode === 'month'
+                    ? 'min-w-[820px] sm:min-w-[960px]'
+                    : 'min-w-[440px] sm:min-w-[720px]',
+                ]"
               >
                 <!-- 年・期間ヘッダー行 -->
                 <div
-                  class="grid border-b border-slate-700 bg-slate-900"
-                  :style="{
-                    gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
-                  }"
+                  class="grid border-b border-slate-700 bg-slate-900 grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[160px_minmax(0,1fr)]"
                 >
                   <div
-                    class="px-2 py-1.5 text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
+                    class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
                   >
                     {{ yearLabel }}
                   </div>
                   <div
-                    :style="{ gridColumn: `2 / span ${timelineColumns.length}` }"
-                    class="px-3 py-1.5 text-center text-xs sm:text-sm font-bold text-slate-100 bg-slate-800/90 tracking-wide"
+                    class="px-2 sm:px-3 py-1 text-center text-xs sm:text-sm font-bold text-slate-100 bg-slate-800/90 tracking-wide"
                   >
                     {{ headingLabel }}
                   </div>
                 </div>
 
-                <!-- 日付・曜日ヘッダー行（クリック時の青い強調はなし） -->
+                <!-- 日付・曜日ヘッダー行 -->
                 <div
                   class="grid border-b-2 border-slate-600 bg-slate-900/95"
                   :style="{
-                    gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                    gridTemplateColumns: `var(--label-col-w, 76px) repeat(${timelineColumns.length}, minmax(0, 1fr))`,
                   }"
                 >
                   <div
-                    class="px-2 py-1.5 text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center"
+                    class="px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center truncate"
                   >
-                    イベント / 日付
+                    イベント
                   </div>
 
                   <div
                     v-for="col in timelineColumns"
                     :key="col.dateKey"
                     :class="[
-                      'py-1.5 px-0.5 border-r last:border-r-0 border-slate-700/80 flex flex-col items-center justify-center leading-tight',
+                      'py-1 sm:py-1.5 px-0.5 border-r last:border-r-0 border-slate-700/80 flex flex-col items-center justify-center leading-tight',
                       col.isToday ? 'bg-amber-400/15 text-amber-200' : 'text-slate-200',
                     ]"
                   >
                     <span
                       :class="[
                         'font-bold tabular-nums',
-                        viewMode === 'month' ? 'text-[11px]' : 'text-xs sm:text-sm',
+                        viewMode === 'month'
+                          ? 'text-[10px] sm:text-xs'
+                          : 'text-[11px] sm:text-sm',
                         col.weekdayIndex === 0
                           ? 'text-rose-400'
                           : col.weekdayIndex === 6
@@ -202,7 +203,7 @@
                     </span>
                     <span
                       :class="[
-                        'text-[10px]',
+                        'text-[9px] sm:text-[10px]',
                         col.weekdayIndex === 0
                           ? 'text-rose-300'
                           : col.weekdayIndex === 6
@@ -226,11 +227,11 @@
                       type="button"
                       @click="toggleCategoryCollapse(group.category)"
                       :aria-expanded="!isCategoryCollapsed(group.category)"
-                      class="w-full px-3 py-1.5 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
+                      class="w-full px-2.5 sm:px-3 py-1 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
                     >
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-1.5 sm:gap-2">
                         <span
-                          class="text-[11px] text-slate-300 w-3 inline-block text-center"
+                          class="text-[10px] sm:text-[11px] text-slate-300 w-3 inline-block text-center"
                           aria-hidden="true"
                         >
                           {{ isCategoryCollapsed(group.category) ? "▶" : "▼" }}
@@ -247,19 +248,19 @@
                           {{ group.label }}
                         </span>
                       </div>
-                      <span class="text-[11px] text-slate-400">
+                      <span class="text-[10px] sm:text-[11px] text-slate-400">
                         {{ group.rows.length }}件
                       </span>
                     </button>
 
-                    <!-- 各イベント行 -->
+                    <!-- 各イベント行（縦幅をコンパクトにし、バーは上下中央に配置） -->
                     <div
                       v-show="!isCategoryCollapsed(group.category)"
                       v-for="row in group.rows"
                       :key="row.event.id"
                       class="grid border-b border-slate-800/90 hover:bg-slate-900/50 transition"
                       :style="{
-                        gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                        gridTemplateColumns: `var(--label-col-w, 76px) repeat(${timelineColumns.length}, minmax(0, 1fr))`,
                       }"
                     >
                       <!-- 左端：取得してきた title（バッジなし・はみ出しは ...） -->
@@ -267,7 +268,7 @@
                         type="button"
                         @click="toggleEventDetail(row.event)"
                         :class="[
-                          'px-2.5 py-1.5 border-r border-slate-800 flex items-center text-left text-xs font-medium transition cursor-pointer min-w-0',
+                          'px-1.5 sm:px-2.5 py-1 border-r border-slate-800 flex items-center text-left text-[11px] sm:text-xs font-medium transition cursor-pointer min-w-0',
                           selectedEvent?.id === row.event.id
                             ? 'bg-slate-800 text-amber-200'
                             : 'bg-slate-900/90 text-slate-200 hover:bg-slate-800/80',
@@ -279,9 +280,9 @@
                         >
                       </button>
 
-                      <!-- 右側：期間バー描画トラック -->
+                      <!-- 右側：期間バー描画トラック（上下中央揃え） -->
                       <div
-                        class="relative grid items-center py-1 px-0.5 min-h-[38px]"
+                        class="relative grid items-center py-0.5 px-0.5 min-h-[30px] sm:min-h-[34px]"
                         :style="{
                           gridColumn: `2 / span ${timelineColumns.length}`,
                           gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
@@ -293,12 +294,12 @@
                           :key="col.dateKey"
                           :style="{ gridColumn: `${idx + 1} / span 1` }"
                           :class="[
-                            'h-full min-h-[30px] border-r last:border-r-0 border-slate-800/80',
+                            'h-full min-h-[26px] sm:min-h-[30px] border-r last:border-r-0 border-slate-800/80',
                             col.isToday ? 'bg-amber-400/10' : '',
                           ]"
                         ></div>
 
-                        <!-- 期間バー本体 -->
+                        <!-- 期間バー本体（行の上下中央に配置） -->
                         <button
                           type="button"
                           @click.stop="toggleEventDetail(row.event)"
@@ -308,7 +309,7 @@
                             }`,
                           }"
                           :class="[
-                            'relative z-10 h-7 px-2.5 flex items-center justify-between gap-2 border text-left text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
+                            'self-center relative z-10 h-5 sm:h-6 px-1.5 sm:px-2 flex items-center justify-between gap-1.5 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
                             row.segment.startsBefore && row.segment.endsAfter
                               ? 'rounded-none'
                               : row.segment.startsBefore
@@ -326,13 +327,13 @@
                           <span class="truncate">
                             <span
                               v-if="row.segment.startsBefore"
-                              class="mr-1 opacity-80"
+                              class="mr-0.5 opacity-80"
                               >◀</span
                             >
                             {{ row.event.title }}
                             <span
                               v-if="row.segment.endsAfter"
-                              class="ml-1 opacity-80"
+                              class="ml-0.5 opacity-80"
                               >▶</span
                             >
                           </span>
@@ -344,9 +345,9 @@
 
                 <div
                   v-else
-                  class="p-8 text-center text-xs sm:text-sm text-slate-400"
+                  class="p-6 text-center text-xs sm:text-sm text-slate-400"
                 >
-                  この表示期間・カテゴリに該当するイベントはありません。
+                  表示対象のカテゴリが選択されていないか、該当するイベントがありません。
                 </div>
               </div>
             </div>
@@ -356,15 +357,15 @@
 
       <footer></footer>
 
-      <!-- イベント詳細（イベント選択時のみウィンドウ下端に固定表示） -->
+      <!-- イベント詳細（イベント選択時のみウィンドウ下端に固定表示・不透明背景で視認性を確保） -->
       <div
         v-if="selectedEvent"
-        class="fixed inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 pointer-events-none"
+        class="fixed inset-x-0 bottom-0 z-40 px-2 sm:px-6 pb-2 sm:pb-3 pointer-events-none"
       >
         <div
-          class="max-w-4xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur border border-slate-600/90 rounded-t-xl sm:rounded-xl p-4 shadow-2xl space-y-2"
+          class="max-w-4xl mx-auto pointer-events-auto bg-[#0b1020] border-2 border-slate-600 rounded-t-xl sm:rounded-xl p-3.5 sm:p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.85)] space-y-2"
         >
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start justify-between gap-2.5">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span
@@ -375,7 +376,7 @@
                 >
                   {{ getCategoryMeta(selectedEvent.category).label }}
                 </span>
-                <span class="text-xs text-slate-300">
+                <span class="text-[11px] sm:text-xs text-slate-300">
                   {{ formatPeriodLabel(selectedEvent.start_at,
                   selectedEvent.end_at) }}
                 </span>
@@ -399,11 +400,11 @@
 
           <div
             v-if="selectedEvent.note"
-            class="bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 space-y-0.5"
+            class="bg-slate-900 border border-slate-700/90 rounded-lg px-3 py-2 space-y-0.5"
           >
             <p class="text-[11px] font-semibold text-slate-400">メモ</p>
             <p
-              class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed"
+              class="text-xs sm:text-sm text-slate-100 whitespace-pre-line leading-relaxed max-h-28 overflow-y-auto"
             >
               {{ selectedEvent.note }}
             </p>
@@ -427,5 +428,16 @@
       <script type="module" src="../src/components/tool-header.ts"></script>
       <script type="module" src="./ts/app.ts"></script>
     </div>
+
+    <style>
+      #app {
+        --label-col-w: 76px;
+      }
+      @media (min-width: 640px) {
+        #app {
+          --label-col-w: 160px;
+        }
+      }
+    </style>
   </body>
 </html>
