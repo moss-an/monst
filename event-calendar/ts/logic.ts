@@ -169,8 +169,9 @@ export function buildEventSegmentForColumns(
 ): TimelineBarSegment | null {
   if (columns.length === 0) return null;
 
+  const hasExplicitEnd = Boolean(ev.end_at && ev.end_at.trim());
   const startKey = toJstDateKey(ev.start_at);
-  const endKey = toJstDateKey(ev.end_at || ev.start_at);
+  const endKey = hasExplicitEnd ? toJstDateKey(ev.end_at) : startKey;
   if (!startKey) return null;
   const effectiveEndKey = endKey || startKey;
 
@@ -209,13 +210,10 @@ export function buildEventSegmentForColumns(
     ? 0
     : Math.max(0, Math.min(MINUTES_PER_DAY, toJstMinutesOfDay(ev.start_at, 0)));
 
-  // 表示範囲より後に終わる場合は 24:00 (1440分) 扱い、終了日の時刻が 00:00 の場合は終日扱いにするか判定
+  // 終了日時が未指定（開始のみ: 〜）の場合は、その日の終わり（24:00 = 1440分）まで伸ばす
   let endMinutesInCol = MINUTES_PER_DAY;
-  if (!endsAfter) {
-    const rawEndMin = toJstMinutesOfDay(
-      ev.end_at || ev.start_at,
-      MINUTES_PER_DAY,
-    );
+  if (!endsAfter && hasExplicitEnd) {
+    const rawEndMin = toJstMinutesOfDay(ev.end_at, MINUTES_PER_DAY);
     // 終了日が開始日より後で 00:00 の場合は前日末（1440分）とみなす
     if (effectiveEndKey > startKey && rawEndMin === 0) {
       endMinutesInCol = MINUTES_PER_DAY;
