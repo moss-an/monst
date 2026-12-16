@@ -88,7 +88,35 @@
             <div
               class="flex flex-wrap items-center justify-between gap-2 pt-0.5"
             >
-              <div class="flex flex-wrap gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div class="inline-flex items-center gap-1 mr-0.5">
+                  <button
+                    type="button"
+                    @click="selectAllCategories"
+                    :disabled="allCategoriesSelected"
+                    :class="[
+                      'px-2 py-1 rounded-md text-[11px] font-medium border transition',
+                      allCategoriesSelected
+                        ? 'bg-slate-900/50 text-slate-600 border-slate-800 cursor-default'
+                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600 cursor-pointer',
+                    ]"
+                  >
+                    全選択
+                  </button>
+                  <button
+                    type="button"
+                    @click="clearAllCategories"
+                    :disabled="!anyCategorySelected"
+                    :class="[
+                      'px-2 py-1 rounded-md text-[11px] font-medium border transition',
+                      !anyCategorySelected
+                        ? 'bg-slate-900/50 text-slate-600 border-slate-800 cursor-default'
+                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600 cursor-pointer',
+                    ]"
+                  >
+                    全解除
+                  </button>
+                </div>
                 <button
                   v-for="cat in categoryToggleItems"
                   :key="cat.key"
@@ -282,34 +310,45 @@
 
                       <!-- 右側：期間バー描画トラック（上下中央揃え） -->
                       <div
-                        class="relative grid items-center py-0.5 px-0.5 min-h-[30px] sm:min-h-[34px]"
+                        class="relative h-[30px] sm:h-[34px] px-0.5"
                         :style="{
                           gridColumn: `2 / span ${timelineColumns.length}`,
-                          gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
                         }"
                       >
-                        <!-- 背景グリッド線（各日セル） -->
+                        <!-- 背景グリッド線（トラック全面に配置） -->
                         <div
-                          v-for="(col, idx) in timelineColumns"
-                          :key="col.dateKey"
-                          :style="{ gridColumn: `${idx + 1} / span 1` }"
-                          :class="[
-                            'h-full min-h-[26px] sm:min-h-[30px] border-r last:border-r-0 border-slate-800/80',
-                            col.isToday ? 'bg-amber-400/10' : '',
-                          ]"
-                        ></div>
-
-                        <!-- 期間バー本体（行の上下中央に配置） -->
-                        <button
-                          type="button"
-                          @click.stop="toggleEventDetail(row.event)"
+                          class="absolute inset-0 grid pointer-events-none"
                           :style="{
-                            gridColumn: `${row.segment.startCol + 1} / span ${
-                              row.segment.endCol - row.segment.startCol + 1
-                            }`,
+                            gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
                           }"
-                          :class="[
-                            'self-center relative z-10 h-5 sm:h-6 px-1.5 sm:px-2 flex items-center justify-between gap-1.5 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
+                        >
+                          <div
+                            v-for="col in timelineColumns"
+                            :key="col.dateKey"
+                            :class="[
+                              'h-full border-r last:border-r-0 border-slate-800/80',
+                              col.isToday ? 'bg-amber-400/10' : '',
+                            ]"
+                          ></div>
+                        </div>
+
+                        <!-- 期間バー配置用グリッド（上下中央固定） -->
+                        <div
+                          class="relative z-10 h-full grid items-center"
+                          :style="{
+                            gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                          }"
+                        >
+                          <button
+                            type="button"
+                            @click.stop="toggleEventDetail(row.event)"
+                            :style="{
+                              gridColumn: `${row.segment.startCol + 1} / span ${
+                                row.segment.endCol - row.segment.startCol + 1
+                              }`,
+                            }"
+                            :class="[
+                              'h-5 sm:h-6 px-1.5 sm:px-2 flex items-center justify-between gap-1.5 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
                             row.segment.startsBefore && row.segment.endsAfter
                               ? 'rounded-none'
                               : row.segment.startsBefore
@@ -322,22 +361,23 @@
                               selectedEvent?.id === row.event.id,
                             ),
                           ]"
-                          :title="`${row.event.title} (${formatPeriodLabel(row.event.start_at, row.event.end_at)})`"
-                        >
-                          <span class="truncate">
-                            <span
-                              v-if="row.segment.startsBefore"
-                              class="mr-0.5 opacity-80"
-                              >◀</span
-                            >
-                            {{ row.event.title }}
-                            <span
-                              v-if="row.segment.endsAfter"
-                              class="ml-0.5 opacity-80"
-                              >▶</span
-                            >
-                          </span>
-                        </button>
+                            :title="`${row.event.title} (${formatPeriodLabel(row.event.start_at, row.event.end_at)})`"
+                          >
+                            <span class="truncate">
+                              <span
+                                v-if="row.segment.startsBefore"
+                                class="mr-0.5 opacity-80"
+                                >◀</span
+                              >
+                              {{ row.event.title }}
+                              <span
+                                v-if="row.segment.endsAfter"
+                                class="ml-0.5 opacity-80"
+                                >▶</span
+                              >
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </template>
@@ -415,10 +455,12 @@
               :href="selectedEvent.source_url"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              class="inline-flex items-baseline gap-1 text-xs sm:text-sm font-medium text-amber-300 hover:text-amber-200"
             >
-              <span>公式ニュースを開く</span>
-              <span aria-hidden="true">↗</span>
+              <span class="underline underline-offset-4"
+                >公式ニュースを開く</span
+              >
+              <span class="no-underline" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

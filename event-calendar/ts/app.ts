@@ -116,6 +116,14 @@ createApp({
       events.value.filter((ev) => enabledCategories.value[ev.category] ?? true),
     );
 
+    const allCategoriesSelected = computed(() =>
+      ORDERED_CATEGORIES.every((cat) => enabledCategories.value[cat]),
+    );
+
+    const anyCategorySelected = computed(() =>
+      ORDERED_CATEGORIES.some((cat) => enabledCategories.value[cat]),
+    );
+
     const timelineGroups = computed<TimelineCategoryGroup[]>(() => {
       const cols = timelineColumns.value;
       const activeCategories = ORDERED_CATEGORIES.filter(
@@ -163,6 +171,27 @@ createApp({
       ) {
         selectedEvent.value = null;
       }
+    }
+
+    function selectAllCategories(): void {
+      enabledCategories.value = {
+        quest: true,
+        campaign: true,
+        gacha: true,
+        character: true,
+        other: true,
+      };
+    }
+
+    function clearAllCategories(): void {
+      enabledCategories.value = {
+        quest: false,
+        campaign: false,
+        gacha: false,
+        character: false,
+        other: false,
+      };
+      selectedEvent.value = null;
     }
 
     function isCategoryCollapsed(category: EventCategory): boolean {
@@ -289,10 +318,14 @@ createApp({
       timelineColumns,
       timelineGroups,
       filteredEvents,
+      allCategoriesSelected,
+      anyCategorySelected,
       updatedLabel,
       isLoading,
       errorMessage,
       toggleCategoryFilter,
+      selectAllCategories,
+      clearAllCategories,
       isCategoryCollapsed,
       toggleCategoryCollapse,
       getCategoryMeta,
