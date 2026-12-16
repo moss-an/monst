@@ -27,6 +27,8 @@ export interface DayCell {
 export interface TimelineBarSegment {
   startCol: number; // 0-based inclusive
   endCol: number; // 0-based inclusive
+  leftPercent: number; // 0..100 within the whole timeline track
+  rightPercent: number; // 0..100 from right edge of the whole timeline track
   startsBefore: boolean;
   endsAfter: boolean;
 }
@@ -137,6 +139,30 @@ export function buildMonthDaysFromAnchor(
   });
 }
 
+const MINUTES_PER_DAY = 24 * 60;
+
+/**
+ * JST時刻での「その日の 00:00 からの経過分（0〜1440）」を返す。
+ * 時刻指定がない（日付のみの）文字列の場合は fallbackMinutes を返す。
+ */
+function toJstMinutesOfDay(
+  input: string | undefined,
+  fallbackMinutes: number,
+): number {
+  if (!input || !input.trim()) return fallbackMinutes;
+  const trimmed = input.trim();
+
+  // 日付のみ（YYYY-MM-DD）の形式かどうか判定
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(trimmed);
+  if (isDateOnly) return fallbackMinutes;
+
+  const date = new Date(trimmed);
+  if (Number.isNaN(date.getTime())) return fallbackMinutes;
+
+  const jst = new Date(date.getTime() + JST_OFFSET_MS);
+  return jst.getUTCHours() * 60 + jst.getUTCMinutes();
+}
+
 export function buildEventSegmentForColumns(
   ev: CalendarEventItem,
   columns: DayCell[],
@@ -175,11 +201,50 @@ export function buildEventSegmentForColumns(
     }
   }
 
+  const startsBefore = startKey < firstColKey;
+  const endsAfter = effectiveEndKey > lastColKey;
+
+  // 表示範囲より前に始まっている場合は 0:00 扱い、それ以外は開始日の時刻を反映
+  const startMinutesInCol = startsBefore
+    ? 0
+    : Math.max(0, Math.min(MINUTES_PER_DAY, toJstMinutesOfDay(ev.start_at, 0)));
+
+  // 表示範囲より後に終わる場合は 24:00 (1440分) 扱い、終了日の時刻が 00:00 の場合は終日扱いにするか判定
+  let endMinutesInCol = MINUTES_PER_DAY;
+  if (!endsAfter) {
+    const rawEndMin = toJstMinutesOfDay(
+      ev.end_at || ev.start_at,
+      MINUTES_PER_DAY,
+    );
+    // 終了日が開始日より後で 00:00 の場合は前日末（1440分）とみなす
+    if (effectiveEndKey > startKey && rawEndMin === 0) {
+      endMinutesInCol = MINUTES_PER_DAY;
+    } else {
+      endMinutesInCol = Math.max(0, Math.min(MINUTES_PER_DAY, rawEndMin));
+    }
+  }
+
+  const colCount = columns.length;
+  const startFraction =
+    (startCol + startMinutesInCol / MINUTES_PER_DAY) / colCount;
+  const endFraction = (endCol + endMinutesInCol / MINUTES_PER_DAY) / colCount;
+
+  // 同日・短時間イベントでも最低限クリック・視認できる幅（約1.5%相当以上）を確保
+  const clampedStart = Math.max(0, Math.min(1, startFraction));
+  const clampedEnd = Math.max(clampedStart, Math.min(1, endFraction));
+  const minSpan = Math.min(1 - clampedStart, 0.015);
+  const adjustedEnd =
+    clampedEnd - clampedStart < minSpan
+      ? Math.min(1, clampedStart + minSpan)
+      : clampedEnd;
+
   return {
     startCol,
     endCol,
-    startsBefore: startKey < firstColKey,
-    endsAfter: effectiveEndKey > lastColKey,
+    leftPercent: clampedStart * 100,
+    rightPercent: (1 - adjustedEnd) * 100,
+    startsBefore,
+    endsAfter,
   };
 }
 

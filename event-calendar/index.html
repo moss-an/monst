@@ -343,9 +343,9 @@
                             type="button"
                             @click.stop="toggleEventDetail(row.event)"
                             :style="{
-                              gridColumn: `${row.segment.startCol + 1} / span ${
-                                row.segment.endCol - row.segment.startCol + 1
-                              }`,
+                              gridColumn: `1 / -1`,
+                              marginLeft: `${row.segment.leftPercent}%`,
+                              marginRight: `${row.segment.rightPercent}%`,
                             }"
                             :class="[
                               'h-5 sm:h-6 px-1.5 sm:px-2 flex items-center justify-between gap-1.5 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
