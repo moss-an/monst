@@ -168,7 +168,7 @@
             v-else
             class="bg-slate-950 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
           >
-            <div class="overflow-x-auto">
+            <div ref="timelineScrollRef" class="overflow-x-auto">
               <!-- スマホは左ラベルを最小幅（76px）にして日付列を広く確保、PCは160px -->
               <div
                 :class="[
@@ -255,10 +255,10 @@
                       type="button"
                       @click="toggleCategoryCollapse(group.category)"
                       :aria-expanded="!isCategoryCollapsed(group.category)"
-                      class="w-full pr-2.5 sm:pr-3 py-1 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
+                      class="w-full py-1 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center text-left transition cursor-pointer"
                     >
                       <div
-                        class="sticky left-0 z-20 pl-2.5 sm:pl-3 pr-2 py-0.5 flex items-center gap-1.5 sm:gap-2"
+                        class="sticky left-0 z-20 pl-2.5 sm:pl-3 pr-3 py-0.5 flex items-center gap-1.5 sm:gap-2"
                       >
                         <span
                           class="text-[10px] sm:text-[11px] text-slate-300 w-3 inline-block text-center"
@@ -277,12 +277,12 @@
                         >
                           {{ group.label }}
                         </span>
+                        <span
+                          class="text-[10px] sm:text-[11px] text-slate-400 whitespace-nowrap"
+                        >
+                          ({{ group.rows.length }}件)
+                        </span>
                       </div>
-                      <span
-                        class="text-[10px] sm:text-[11px] text-slate-400 shrink-0"
-                      >
-                        {{ group.rows.length }}件
-                      </span>
                     </button>
 
                     <!-- 各イベント行（縦幅をコンパクトにし、バーは上下中央に配置） -->
