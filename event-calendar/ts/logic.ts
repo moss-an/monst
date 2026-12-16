@@ -169,9 +169,11 @@ export function buildEventSegmentForColumns(
 ): TimelineBarSegment | null {
   if (columns.length === 0) return null;
 
-  const hasExplicitEnd = Boolean(ev.end_at && ev.end_at.trim());
-  const startKey = toJstDateKey(ev.start_at);
-  const endKey = hasExplicitEnd ? toJstDateKey(ev.end_at) : startKey;
+  const trimmedEnd = (ev.end_at ?? "").trim();
+  const trimmedStart = (ev.start_at ?? "").trim();
+  const hasExplicitEnd = Boolean(trimmedEnd && trimmedEnd !== trimmedStart);
+  const startKey = toJstDateKey(trimmedStart);
+  const endKey = hasExplicitEnd ? toJstDateKey(trimmedEnd) : startKey;
   if (!startKey) return null;
   const effectiveEndKey = endKey || startKey;
 

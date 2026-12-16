@@ -282,7 +282,7 @@ createApp({
               title: ev.title.trim(),
               category: (ev.category || "other") as EventCategory,
               start_at: ev.start_at,
-              end_at: ev.end_at || ev.start_at,
+              end_at: typeof ev.end_at === "string" ? ev.end_at.trim() : "",
               source_url:
                 typeof ev.source_url === "string" ? ev.source_url : "",
               note: typeof ev.note === "string" ? ev.note : "",

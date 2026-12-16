@@ -340,12 +340,13 @@
                             :style="{
                               position: 'absolute',
                               left: `${row.segment.leftPercent}%`,
-                              right: `${row.segment.rightPercent}%`,
+                              width: `${Math.max(0.5, 100 - row.segment.leftPercent - row.segment.rightPercent)}%`,
                               top: '50%',
                               transform: 'translateY(-50%)',
+                              boxSizing: 'border-box',
                             }"
                             :class="[
-                              'h-5 sm:h-6 px-1 sm:px-2 flex items-center justify-between gap-1 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden min-w-0',
+                              'h-5 sm:h-6 px-1 sm:px-1.5 flex items-center justify-between gap-1 border text-left text-[10px] sm:text-xs font-semibold shadow transition cursor-pointer overflow-hidden min-w-0 max-w-none',
                             row.segment.startsBefore && row.segment.endsAfter
                               ? 'rounded-none'
                               : row.segment.startsBefore
