@@ -17,6 +17,7 @@ Cloudflare Workers 上で公開されている、マルチページ構成のWeb�
 ```text
 monst/
 ├── index.html                      # トップページのエントリーポイント
+├── event-calendar/                 # イベントカレンダーツール
 ├── rank-calc/                      # ランク上げ計算ツール
 ├── score-calc/                     # スコア計算ツール
 ├── status-calc/                    # ステータス計算ツール
