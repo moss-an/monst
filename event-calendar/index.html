@@ -393,8 +393,6 @@
         </template>
       </main>
 
-      <footer></footer>
-
       <!-- イベント詳細（イベント選択時のみウィンドウ下端に固定表示・不透明背景で視認性を確保） -->
       <div
         v-if="selectedEvent"
@@ -464,6 +462,7 @@
         </div>
       </div>
 
+      <footer class="mt-auto"></footer>
       <script type="module" src="../src/common.ts"></script>
       <script type="module" src="../src/components/tool-header.ts"></script>
       <script type="module" src="./ts/app.ts"></script>
