@@ -19,8 +19,6 @@ export interface PageHeadConfig {
 
 export const headSiteConfig: HeadSiteConfig = {
   ...siteConfig,
-  // 全ページ共通の <head> 要素
-  // 配信ベース（base）やページ階層に応じて自動置換したい箇所には {prefix} を使えます
   commonHeadTags: [
     '<meta charset="UTF-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
@@ -30,12 +28,18 @@ export const headSiteConfig: HeadSiteConfig = {
   ],
 };
 
-export const pagesHeadConfig: Record<string, PageHeadConfig> = {
+export const pagesHeadConfig: Record<PageKey, PageHeadConfig> = {
   main: {
     path: "",
     title: "モンスト 便利ツール集",
     description: "モンスターストライクをより楽しむためのツール集です。",
-    // このページ固有で <head> に追加したいタグがあればここに記述（{prefix} 使用可）
+    extraHeadTags: [],
+  },
+  "event-calendar": {
+    path: "event-calendar/",
+    title: "モンスト イベントカレンダー",
+    description:
+      "モンスターストライクの開催中・開催予定イベントを週表示・月表示で確認できるカレンダーです。クエスト・キャンペーン・ガチャなどの期間をチェックできます。",
     extraHeadTags: [],
   },
   "rank-calc": {
@@ -49,28 +53,28 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     path: "score-calc/",
     title: "モンスト スコア計算",
     description:
-      "モンスターストライクにおける獲得メダル数シミュレーターです。クエスト1周あたりのマジックストーン数・メダル数を簡単に計算できます。",
+      "モンスターストライクにおける獲得メダル数シミュレーターです。クエスト1周あたりのマジックストーン数・メダル数を計算できます。",
     extraHeadTags: [],
   },
   "status-calc": {
     path: "status-calc/",
     title: "モンスト ステータス計算",
     description:
-      "モンスターストライクにおけるモンスターのステータス（HP・攻撃力・スピード）シミュレーターです。ステータスの許容範囲・モンスポット・実の種類や等級などの条件指定から、それを満たすわくわくの実の組み合わせパターンを一覧で検索できます。",
+      "モンスターストライクにおけるわくわくの実の組み合わせシミュレーターです。目標のHP・攻撃力・スピード範囲に収まる実の組み合わせを検索できます。",
     extraHeadTags: [],
   },
   "shot-skill-search": {
     path: "shot-skill-search/",
     title: "モンスト ショットスキル検索",
     description:
-      "モンスターストライクのショットスキル検索ツールです。ショットスキル内容やモンスター名から、対象を検索できます。",
+      "モンスターストライクのショットスキル（SS）効果やモンスター名から対象を検索できるツールです。",
     extraHeadTags: [],
   },
   "assist-skill-search": {
     path: "assist-skill-search/",
     title: "モンスト アシストスキル検索",
     description:
-      "モンスターストライクのアシストスキル検索ツールです。アシストスキル内容やモンスター名から、対象を検索できます。",
+      "モンスターストライクのアシストスキル効果やモンスター名から対象を検索できるツールです。",
     extraHeadTags: [],
   },
 };
