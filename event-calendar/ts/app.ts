@@ -3,7 +3,7 @@
  * @description イベントカレンダー画面の状態管理・API連携・表示制御
  */
 
-import { createApp, ref, computed, onMounted } from "vue";
+import { createApp, ref, computed, onMounted, nextTick } from "vue";
 import {
   CATEGORY_LABEL_MAP,
   DEFAULT_WINDOW_DAYS,
@@ -73,6 +73,7 @@ createApp({
 
     const selectedEvent = ref<CalendarEventItem | null>(null);
     const collapsedCategories = ref<Record<string, boolean>>({});
+    const timelineScrollRef = ref<HTMLElement | null>(null);
 
     const events = ref<CalendarEventItem[]>([]);
     const generatedAt = ref<string | null>(null);
@@ -242,12 +243,21 @@ createApp({
       selectedEvent.value = null;
     }
 
+    function resetTimelineScroll(): void {
+      void nextTick(() => {
+        if (timelineScrollRef.value) {
+          timelineScrollRef.value.scrollLeft = 0;
+        }
+      });
+    }
+
     function goPrev(): void {
       if (viewMode.value === "week") {
         anchorDateKey.value = addDaysToDateKey(anchorDateKey.value, -7);
       } else {
         anchorDateKey.value = addMonthsToDateKey(anchorDateKey.value, -1);
       }
+      resetTimelineScroll();
     }
 
     function goNext(): void {
@@ -256,10 +266,12 @@ createApp({
       } else {
         anchorDateKey.value = addMonthsToDateKey(anchorDateKey.value, 1);
       }
+      resetTimelineScroll();
     }
 
     function goToday(): void {
       anchorDateKey.value = todayKey.value;
+      resetTimelineScroll();
     }
 
     async function fetchEvents(): Promise<void> {
@@ -313,6 +325,7 @@ createApp({
       todayKey,
       anchorDateKey,
       selectedEvent,
+      timelineScrollRef,
       viewMode,
       headingLabel,
       timelineColumns,
