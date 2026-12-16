@@ -4,6 +4,7 @@ import {
   handleAssistSkillsRequest,
   type AssistSkillsRouteEnv,
 } from "./routes/assist-skills";
+import { handleEventsRequest, type EventsRouteEnv } from "./routes/events";
 import {
   handleShotSkillsRequest,
   type ShotSkillsRouteEnv,
@@ -19,7 +20,8 @@ export interface Env
     MonstersRouteEnv,
     SharesRouteEnv,
     AssistSkillsRouteEnv,
-    ShotSkillsRouteEnv {
+    ShotSkillsRouteEnv,
+    EventsRouteEnv {
   ASSETS: Fetcher;
   ENABLE_DYNAMIC_FEATURES?: string;
 }
@@ -53,6 +55,13 @@ export default {
         return Response.json({ error: "Not Found" }, { status: 404 });
       }
       return handleShotSkillsRequest(request, url, env);
+    }
+
+    if (url.pathname === "/api/events") {
+      if (!isDynamicFeaturesEnabled(env)) {
+        return Response.json({ error: "Not Found" }, { status: 404 });
+      }
+      return handleEventsRequest(request, url, env);
     }
 
     if (url.pathname.startsWith("/api/shares")) {

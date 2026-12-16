@@ -11,6 +11,12 @@ export interface ToolItem {
 
 export const TOOLS: ToolItem[] = [
   {
+    name: "イベントカレンダー",
+    path: "event-calendar/",
+    description:
+      "開催中・開催予定のクエストやキャンペーン、ガチャなどのスケジュールを確認できます。",
+  },
+  {
     name: "ランク上げ計算",
     path: "rank-calc/",
     description: "目標ランクまでの必要経験値や周回数を計算します。",

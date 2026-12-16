@@ -10,7 +10,7 @@ OUTPUT_FONT = ROOT_DIR / "public/fonts/reggae-one-subset.woff2"
 TOOLS_TS = ROOT_DIR / "src/tools.ts"
 
 # src/input.css で --font-reggae が指定されているセレクタ
-TARGET_SELECTORS = ["h1", "h2", "h3", ".site-title", ".section-subtitle"]
+TARGET_SELECTORS = ["h1", "h2", ".site-title", ".section-subtitle"]
 
 # 走査から除外するディレクトリ
 EXCLUDE_DIRS = {"dist", "node_modules", ".git", ".devcontainer"}

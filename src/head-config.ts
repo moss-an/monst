@@ -38,6 +38,13 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     // このページ固有で <head> に追加したいタグがあればここに記述（{prefix} 使用可）
     extraHeadTags: [],
   },
+  "event-calendar": {
+    path: "event-calendar/",
+    title: "モンスト イベントカレンダー",
+    description:
+      "モンスターストライクの開催中・開催予定イベントを週表示・月表示で確認できるカレンダーです。クエスト・キャンペーン・ガチャなどの期間をチェックできます。",
+    extraHeadTags: [],
+  },
   "rank-calc": {
     path: "rank-calc/",
     title: "モンスト ランク上げ計算",
