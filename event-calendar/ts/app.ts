@@ -234,3 +234,5 @@ createApp({
     };
   },
 }).mount("#app");
+
+document.getElementById("app")?.classList.remove("preload-hidden");
