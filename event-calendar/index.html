@@ -182,7 +182,7 @@
                   class="grid border-b border-slate-700 bg-slate-900 grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[160px_minmax(0,1fr)]"
                 >
                   <div
-                    class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
+                    class="sticky left-0 z-20 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
                   >
                     {{ yearLabel }}
                   </div>
@@ -201,7 +201,7 @@
                   }"
                 >
                   <div
-                    class="px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center truncate"
+                    class="sticky left-0 z-20 bg-slate-900 px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center truncate"
                   >
                     イベント
                   </div>
@@ -255,9 +255,11 @@
                       type="button"
                       @click="toggleCategoryCollapse(group.category)"
                       :aria-expanded="!isCategoryCollapsed(group.category)"
-                      class="w-full px-2.5 sm:px-3 py-1 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
+                      class="w-full pr-2.5 sm:pr-3 py-1 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
                     >
-                      <div class="flex items-center gap-1.5 sm:gap-2">
+                      <div
+                        class="sticky left-0 z-20 pl-2.5 sm:pl-3 pr-2 py-0.5 flex items-center gap-1.5 sm:gap-2"
+                      >
                         <span
                           class="text-[10px] sm:text-[11px] text-slate-300 w-3 inline-block text-center"
                           aria-hidden="true"
@@ -271,12 +273,14 @@
                           ]"
                         ></span>
                         <span
-                          class="text-xs sm:text-sm font-bold text-slate-100 tracking-wide"
+                          class="text-xs sm:text-sm font-bold text-slate-100 tracking-wide whitespace-nowrap"
                         >
                           {{ group.label }}
                         </span>
                       </div>
-                      <span class="text-[10px] sm:text-[11px] text-slate-400">
+                      <span
+                        class="text-[10px] sm:text-[11px] text-slate-400 shrink-0"
+                      >
                         {{ group.rows.length }}件
                       </span>
                     </button>
@@ -296,10 +300,10 @@
                         type="button"
                         @click="toggleEventDetail(row.event)"
                         :class="[
-                          'px-1.5 sm:px-2.5 py-1 border-r border-slate-800 flex items-center text-left text-[11px] sm:text-xs font-medium transition cursor-pointer min-w-0',
+                          'sticky left-0 z-20 px-1.5 sm:px-2.5 py-1 border-r border-slate-800 flex items-center text-left text-[11px] sm:text-xs font-medium transition cursor-pointer min-w-0',
                           selectedEvent?.id === row.event.id
                             ? 'bg-slate-800 text-amber-200'
-                            : 'bg-slate-900/90 text-slate-200 hover:bg-slate-800/80',
+                            : 'bg-slate-900 text-slate-200 hover:bg-slate-800',
                         ]"
                         :title="row.event.title"
                       >
