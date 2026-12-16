@@ -18,11 +18,10 @@ import {
   addDaysToDateKey,
   addMonthsToDateKey,
   buildEventSegmentForColumns,
-  buildMonthDays,
-  buildWeekDays,
+  buildMonthDaysFromAnchor,
+  buildWeekDaysFromAnchor,
   formatJstDateTime,
   formatPeriodLabel,
-  isEventActiveOnDateKey,
   toJstDateKey,
   type CalendarEventItem,
   type TimelineCategoryGroup,
@@ -61,43 +60,43 @@ createApp({
         : false;
 
     const todayKey = computed(() => toJstDateKey(new Date()));
+    // 週表示・月表示いずれも先頭は今日を基準にする
     const anchorDateKey = ref<string>(toJstDateKey(new Date()));
     const viewMode = ref<CalendarViewMode>("week");
     const selectedCategory = ref<CategoryFilter>("all");
-    const selectedDateKey = ref<string>(toJstDateKey(new Date()));
     const selectedEvent = ref<CalendarEventItem | null>(null);
+    const collapsedCategories = ref<Record<string, boolean>>({});
 
     const events = ref<CalendarEventItem[]>([]);
     const generatedAt = ref<string | null>(null);
     const isLoading = ref<boolean>(isDynamicFeaturesEnabled);
     const errorMessage = ref<string>("");
 
+    const timelineColumns = computed(() => {
+      if (viewMode.value === "week") {
+        return buildWeekDaysFromAnchor(anchorDateKey.value, todayKey.value);
+      }
+      return buildMonthDaysFromAnchor(anchorDateKey.value, todayKey.value);
+    });
+
     const yearLabel = computed(() => {
-      const [yStr] = anchorDateKey.value.split("-");
+      const firstCol = timelineColumns.value[0];
+      const baseKey = firstCol ? firstCol.dateKey : anchorDateKey.value;
+      const [yStr] = baseKey.split("-");
       return `${Number(yStr)}`;
     });
 
     const headingLabel = computed(() => {
-      const [yStr, mStr] = anchorDateKey.value.split("-");
-      const year = Number(yStr);
-      const month = Number(mStr);
-      if (viewMode.value === "month") {
-        return `${year}年 ${month}月`;
-      }
-      const week = buildWeekDays(anchorDateKey.value, todayKey.value);
-      const first = week[0];
-      const last = week[week.length - 1];
-      if (!first || !last) return `${year}年 ${month}月`;
+      const cols = timelineColumns.value;
+      if (cols.length === 0) return "";
+      const first = cols[0];
+      const last = cols[cols.length - 1];
       const [, fm, fd] = first.dateKey.split("-").map(Number);
       const [, lm, ld] = last.dateKey.split("-").map(Number);
-      return `${month}月（${fm}/${fd} 〜 ${lm}/${ld}）`;
-    });
-
-    const timelineColumns = computed(() => {
-      if (viewMode.value === "week") {
-        return buildWeekDays(anchorDateKey.value, todayKey.value);
+      if (viewMode.value === "month") {
+        return `${fm}/${fd} 〜 ${lm}/${ld}（${cols.length}日間）`;
       }
-      return buildMonthDays(anchorDateKey.value, todayKey.value);
+      return `${fm}/${fd} 〜 ${lm}/${ld}`;
     });
 
     const filteredEvents = computed(() => {
@@ -144,47 +143,52 @@ createApp({
       return `最終更新: ${formatJstDateTime(generatedAt.value)} (JST)`;
     });
 
+    function isCategoryCollapsed(category: EventCategory): boolean {
+      return Boolean(collapsedCategories.value[category]);
+    }
+
+    function toggleCategoryCollapse(category: EventCategory): void {
+      collapsedCategories.value = {
+        ...collapsedCategories.value,
+        [category]: !collapsedCategories.value[category],
+      };
+    }
+
     function getCategoryMeta(category: EventCategory) {
       return CATEGORY_LABEL_MAP[category] ?? CATEGORY_LABEL_MAP.other;
     }
 
+    // 見出しの○の色と期間バーの色をカテゴリごとに揃える
     function getCategoryBarClass(
       category: EventCategory,
       isSelected: boolean,
     ): string {
       const baseMap: Record<EventCategory, string> = {
-        gacha:
-          "bg-gradient-to-r from-amber-700/85 via-orange-700/80 to-amber-800/85 border-amber-400/60 text-amber-50 hover:from-amber-600/90 hover:to-orange-700/90",
         quest:
-          "bg-gradient-to-r from-sky-700/85 via-blue-700/80 to-sky-800/85 border-sky-400/60 text-sky-50 hover:from-sky-600/90 hover:to-blue-700/90",
+          "bg-gradient-to-r from-rose-700/85 via-rose-800/80 to-rose-900/85 border-rose-400/65 text-rose-50 hover:from-rose-600/90 hover:to-rose-800/90",
         campaign:
-          "bg-gradient-to-r from-emerald-700/85 via-teal-700/80 to-emerald-800/85 border-emerald-400/60 text-emerald-50 hover:from-emerald-600/90 hover:to-teal-700/90",
+          "bg-gradient-to-r from-emerald-700/85 via-emerald-800/80 to-emerald-900/85 border-emerald-400/65 text-emerald-50 hover:from-emerald-600/90 hover:to-emerald-800/90",
+        gacha:
+          "bg-gradient-to-r from-amber-700/85 via-amber-800/80 to-amber-900/85 border-amber-400/65 text-amber-50 hover:from-amber-600/90 hover:to-amber-800/90",
         character:
-          "bg-gradient-to-r from-indigo-700/85 via-violet-700/80 to-indigo-800/85 border-indigo-400/60 text-indigo-50 hover:from-indigo-600/90 hover:to-violet-700/90",
+          "bg-gradient-to-r from-sky-700/85 via-sky-800/80 to-sky-900/85 border-sky-400/65 text-sky-50 hover:from-sky-600/90 hover:to-sky-800/90",
         other:
-          "bg-gradient-to-r from-slate-700/85 via-zinc-700/80 to-slate-800/85 border-slate-400/60 text-slate-100 hover:from-slate-600/90 hover:to-zinc-700/90",
+          "bg-gradient-to-r from-violet-700/85 via-violet-800/80 to-violet-900/85 border-violet-400/65 text-violet-50 hover:from-violet-600/90 hover:to-violet-800/90",
       };
       const cls = baseMap[category] ?? baseMap.other;
       return isSelected ? `${cls} ring-2 ring-amber-300 border-amber-200` : cls;
     }
 
-    function selectDay(dateKey: string): void {
-      selectedDateKey.value = dateKey;
-      const dayList = filteredEvents.value.filter((ev) =>
-        isEventActiveOnDateKey(ev, dateKey),
-      );
-      if (
-        selectedEvent.value &&
-        !dayList.some((item) => item.id === selectedEvent.value?.id)
-      ) {
-        selectedEvent.value = dayList[0] ?? null;
-      } else if (!selectedEvent.value && dayList.length > 0) {
-        selectedEvent.value = dayList[0];
+    function toggleEventDetail(ev: CalendarEventItem): void {
+      if (selectedEvent.value?.id === ev.id) {
+        selectedEvent.value = null;
+      } else {
+        selectedEvent.value = ev;
       }
     }
 
-    function openEventDetail(ev: CalendarEventItem): void {
-      selectedEvent.value = ev;
+    function closeEventDetail(): void {
+      selectedEvent.value = null;
     }
 
     function goPrev(): void {
@@ -193,7 +197,6 @@ createApp({
       } else {
         anchorDateKey.value = addMonthsToDateKey(anchorDateKey.value, -1);
       }
-      selectedDateKey.value = anchorDateKey.value;
     }
 
     function goNext(): void {
@@ -202,12 +205,10 @@ createApp({
       } else {
         anchorDateKey.value = addMonthsToDateKey(anchorDateKey.value, 1);
       }
-      selectedDateKey.value = anchorDateKey.value;
     }
 
     function goToday(): void {
       anchorDateKey.value = todayKey.value;
-      selectedDateKey.value = todayKey.value;
     }
 
     async function fetchEvents(): Promise<void> {
@@ -240,13 +241,6 @@ createApp({
         events.value = list;
         generatedAt.value =
           typeof data.generated_at === "string" ? data.generated_at : null;
-
-        const initialDayEvents = list.filter((ev) =>
-          isEventActiveOnDateKey(ev, selectedDateKey.value),
-        );
-        if (initialDayEvents.length > 0 && !selectedEvent.value) {
-          selectedEvent.value = initialDayEvents[0];
-        }
       } catch (err) {
         console.error("Failed to fetch calendar events:", err);
         errorMessage.value =
@@ -267,7 +261,6 @@ createApp({
       yearLabel,
       todayKey,
       anchorDateKey,
-      selectedDateKey,
       selectedEvent,
       viewMode,
       selectedCategory,
@@ -278,10 +271,12 @@ createApp({
       updatedLabel,
       isLoading,
       errorMessage,
+      isCategoryCollapsed,
+      toggleCategoryCollapse,
       getCategoryMeta,
       getCategoryBarClass,
-      selectDay,
-      openEventDetail,
+      toggleEventDetail,
+      closeEventDetail,
       goPrev,
       goNext,
       goToday,

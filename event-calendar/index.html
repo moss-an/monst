@@ -10,7 +10,7 @@
     >
       <header></header>
 
-      <main class="space-y-4 sm:space-y-6">
+      <main class="space-y-4 sm:space-y-6 pb-8">
         <section
           v-if="!isDynamicFeaturesEnabled"
           class="bg-slate-800 p-4 sm:p-6 rounded-xl border border-slate-700 space-y-2 text-center"
@@ -64,7 +64,7 @@
                   :class="[
                     'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
                     viewMode === 'week'
-                      ? 'bg-sky-500 text-slate-950 font-bold'
+                      ? 'bg-amber-400 text-slate-950 font-bold'
                       : 'text-slate-300 hover:text-white',
                   ]"
                 >
@@ -76,7 +76,7 @@
                   :class="[
                     'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer',
                     viewMode === 'month'
-                      ? 'bg-sky-500 text-slate-950 font-bold'
+                      ? 'bg-amber-400 text-slate-950 font-bold'
                       : 'text-slate-300 hover:text-white',
                   ]"
                 >
@@ -97,7 +97,7 @@
                   :class="[
                     'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
                     selectedCategory === cat.key
-                      ? 'bg-sky-400/20 text-sky-200 border-sky-400/70'
+                      ? 'bg-amber-300/20 text-amber-200 border-amber-300/70'
                       : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-slate-500',
                   ]"
                 >
@@ -137,283 +137,292 @@
             </button>
           </section>
 
-          <!-- モンスト風 横型スケジュールタイムライン（週表示・月表示 共通構造） -->
-          <template v-else>
-            <section
-              class="bg-slate-950/95 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
-            >
-              <div class="overflow-x-auto">
+          <!-- 横型スケジュールタイムライン -->
+          <section
+            v-else
+            class="bg-slate-950/95 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
+          >
+            <div class="overflow-x-auto">
+              <div
+                :class="viewMode === 'month' ? 'min-w-[920px]' : 'min-w-[680px]'"
+              >
+                <!-- 年・期間ヘッダー行 -->
                 <div
-                  :class="viewMode === 'month' ? 'min-w-[920px]' : 'min-w-[680px]'"
+                  class="grid border-b border-slate-700 bg-slate-900"
+                  :style="{
+                    gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                  }"
                 >
-                  <!-- 年・月ヘッダー行 -->
                   <div
-                    class="grid border-b border-slate-700 bg-slate-900"
-                    :style="{
-                      gridTemplateColumns: `112px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
-                    }"
+                    class="px-2 py-1.5 text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
                   >
-                    <div
-                      class="px-2 py-1.5 text-xs font-bold text-slate-300 border-r border-slate-700 flex items-center justify-center bg-slate-900"
-                    >
-                      {{ yearLabel }}
-                    </div>
-                    <div
-                      :style="{ gridColumn: `2 / span ${timelineColumns.length}` }"
-                      class="px-3 py-1.5 text-center text-xs sm:text-sm font-bold text-slate-100 bg-slate-800/90 tracking-wide"
-                    >
-                      {{ headingLabel }}
-                    </div>
+                    {{ yearLabel }}
                   </div>
-
-                  <!-- 日付・曜日ヘッダー行 -->
                   <div
-                    class="grid border-b-2 border-slate-600 bg-slate-900/95"
-                    :style="{
-                      gridTemplateColumns: `112px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
-                    }"
+                    :style="{ gridColumn: `2 / span ${timelineColumns.length}` }"
+                    class="px-3 py-1.5 text-center text-xs sm:text-sm font-bold text-slate-100 bg-slate-800/90 tracking-wide"
                   >
-                    <div
-                      class="px-2 py-1.5 text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center"
-                    >
-                      カテゴリ / 日付
-                    </div>
-
-                    <button
-                      v-for="col in timelineColumns"
-                      :key="col.dateKey"
-                      type="button"
-                      @click="selectDay(col.dateKey)"
-                      :class="[
-                        'py-1.5 px-0.5 border-r last:border-r-0 border-slate-700/80 flex flex-col items-center justify-center leading-tight transition cursor-pointer',
-                        col.dateKey === selectedDateKey
-                          ? 'bg-sky-500/25 text-white ring-1 ring-inset ring-sky-400'
-                          : col.isToday
-                            ? 'bg-amber-400/20 text-amber-200'
-                            : 'hover:bg-slate-800/80 text-slate-200',
-                      ]"
-                    >
-                      <span
-                        :class="[
-                          'font-bold tabular-nums',
-                          viewMode === 'month' ? 'text-[11px]' : 'text-xs sm:text-sm',
-                          col.weekdayIndex === 0
-                            ? 'text-rose-400'
-                            : col.weekdayIndex === 6
-                              ? 'text-sky-400'
-                              : '',
-                        ]"
-                      >
-                        {{ col.dayOfMonth }}
-                      </span>
-                      <span
-                        :class="[
-                          'text-[10px]',
-                          col.weekdayIndex === 0
-                            ? 'text-rose-300'
-                            : col.weekdayIndex === 6
-                              ? 'text-sky-300'
-                              : 'text-slate-400',
-                        ]"
-                      >
-                        {{ weekdayLabels[col.weekdayIndex] }}
-                      </span>
-                    </button>
-                  </div>
-
-                  <!-- カテゴリセクション＋横バー行 -->
-                  <div v-if="timelineGroups.length > 0">
-                    <template
-                      v-for="group in timelineGroups"
-                      :key="group.category"
-                    >
-                      <!-- カテゴリ帯（画像内の「ピックアップ」「クエスト」「キャンペーン」帯に相当） -->
-                      <div
-                        class="px-3 py-1.5 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 border-y border-slate-700 flex items-center justify-between"
-                      >
-                        <div class="flex items-center gap-2">
-                          <span
-                            :class="[
-                              'w-2.5 h-2.5 rounded-sm',
-                              getCategoryMeta(group.category).dotClass,
-                            ]"
-                          ></span>
-                          <span
-                            class="text-xs sm:text-sm font-bold text-slate-100 tracking-wide"
-                          >
-                            {{ group.label }}
-                          </span>
-                        </div>
-                        <span class="text-[11px] text-slate-400">
-                          {{ group.rows.length }}件
-                        </span>
-                      </div>
-
-                      <!-- 各イベント行 -->
-                      <div
-                        v-for="row in group.rows"
-                        :key="row.event.id"
-                        class="grid border-b border-slate-800/90 hover:bg-slate-900/50 transition"
-                        :style="{
-                          gridTemplateColumns: `112px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
-                        }"
-                      >
-                        <!-- 左端：カテゴリバッジ・短縮ラベル -->
-                        <button
-                          type="button"
-                          @click="openEventDetail(row.event)"
-                          class="px-2 py-1.5 border-r border-slate-800 bg-slate-900/90 flex items-center gap-1.5 text-left cursor-pointer hover:bg-slate-800/90"
-                          :title="row.event.title"
-                        >
-                          <span
-                            :class="[
-                              'inline-block text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0',
-                              getCategoryMeta(row.event.category).badgeClass,
-                            ]"
-                          >
-                            {{ getCategoryMeta(row.event.category).label }}
-                          </span>
-                        </button>
-
-                        <!-- 右側：期間バー描画トラック -->
-                        <div
-                          class="relative grid items-center py-1 px-0.5 min-h-[38px]"
-                          :style="{
-                            gridColumn: `2 / span ${timelineColumns.length}`,
-                            gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
-                          }"
-                        >
-                          <!-- 背景グリッド線（各日セル） -->
-                          <div
-                            v-for="(col, idx) in timelineColumns"
-                            :key="col.dateKey"
-                            @click="selectDay(col.dateKey)"
-                            :style="{ gridColumn: `${idx + 1} / span 1` }"
-                            :class="[
-                              'h-full min-h-[30px] border-r last:border-r-0 border-slate-800/80 cursor-pointer',
-                              col.isToday ? 'bg-amber-400/10' : '',
-                            ]"
-                          ></div>
-
-                          <!-- 期間バー本体 -->
-                          <button
-                            type="button"
-                            @click.stop="openEventDetail(row.event)"
-                            :style="{
-                              gridColumn: `${row.segment.startCol + 1} / span ${
-                                row.segment.endCol - row.segment.startCol + 1
-                              }`,
-                            }"
-                            :class="[
-                              'relative z-10 h-7 px-2.5 flex items-center justify-between gap-2 border text-left text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
-                              row.segment.startsBefore && row.segment.endsAfter
-                                ? 'rounded-none'
-                                : row.segment.startsBefore
-                                  ? 'rounded-r-md rounded-l-none'
-                                  : row.segment.endsAfter
-                                    ? 'rounded-l-md rounded-r-none'
-                                    : 'rounded-md',
-                              getCategoryBarClass(
-                                row.event.category,
-                                selectedEvent?.id === row.event.id,
-                              ),
-                            ]"
-                            :title="`${row.event.title} (${formatPeriodLabel(row.event.start_at, row.event.end_at)})`"
-                          >
-                            <span class="truncate">
-                              <span
-                                v-if="row.segment.startsBefore"
-                                class="mr-1 opacity-80"
-                                >◀</span
-                              >
-                              {{ row.event.title }}
-                              <span
-                                v-if="row.segment.endsAfter"
-                                class="ml-1 opacity-80"
-                                >▶</span
-                              >
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-                    </template>
-                  </div>
-
-                  <div
-                    v-else
-                    class="p-8 text-center text-xs sm:text-sm text-slate-400"
-                  >
-                    この表示期間・カテゴリに該当するイベントはありません。
+                    {{ headingLabel }}
                   </div>
                 </div>
-              </div>
-            </section>
 
-            <!-- イベント詳細（note / source_url） -->
-            <section
-              class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 sm:p-5 space-y-3"
-            >
-              <h3 class="text-sm sm:text-base font-bold text-slate-100">
-                イベント詳細
-              </h3>
+                <!-- 日付・曜日ヘッダー行（クリック時の青い強調はなし） -->
+                <div
+                  class="grid border-b-2 border-slate-600 bg-slate-900/95"
+                  :style="{
+                    gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                  }"
+                >
+                  <div
+                    class="px-2 py-1.5 text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center"
+                  >
+                    イベント / 日付
+                  </div>
 
-              <template v-if="selectedEvent">
-                <div class="space-y-2.5">
-                  <div>
+                  <div
+                    v-for="col in timelineColumns"
+                    :key="col.dateKey"
+                    :class="[
+                      'py-1.5 px-0.5 border-r last:border-r-0 border-slate-700/80 flex flex-col items-center justify-center leading-tight',
+                      col.isToday ? 'bg-amber-400/15 text-amber-200' : 'text-slate-200',
+                    ]"
+                  >
                     <span
                       :class="[
-                        'inline-block text-xs px-2 py-0.5 rounded border font-medium',
-                        getCategoryMeta(selectedEvent.category).badgeClass,
+                        'font-bold tabular-nums',
+                        viewMode === 'month' ? 'text-[11px]' : 'text-xs sm:text-sm',
+                        col.weekdayIndex === 0
+                          ? 'text-rose-400'
+                          : col.weekdayIndex === 6
+                            ? 'text-sky-400'
+                            : '',
                       ]"
                     >
-                      {{ getCategoryMeta(selectedEvent.category).label }}
+                      {{ col.dayOfMonth }}
+                    </span>
+                    <span
+                      :class="[
+                        'text-[10px]',
+                        col.weekdayIndex === 0
+                          ? 'text-rose-300'
+                          : col.weekdayIndex === 6
+                            ? 'text-sky-300'
+                            : 'text-slate-400',
+                      ]"
+                    >
+                      {{ weekdayLabels[col.weekdayIndex] }}
                     </span>
                   </div>
-                  <h4 class="text-base font-bold text-amber-200 leading-snug">
-                    {{ selectedEvent.title }}
-                  </h4>
-                  <p class="text-xs text-slate-300">
-                    期間: {{ formatPeriodLabel(selectedEvent.start_at,
-                    selectedEvent.end_at) }}
-                  </p>
-
-                  <div
-                    v-if="selectedEvent.note"
-                    class="bg-slate-900/85 border border-slate-700/80 rounded-lg p-3 space-y-1"
-                  >
-                    <p class="text-[11px] font-semibold text-slate-400">
-                      メモ・補足
-                    </p>
-                    <p
-                      class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed"
-                    >
-                      {{ selectedEvent.note }}
-                    </p>
-                  </div>
-
-                  <div v-if="selectedEvent.source_url" class="pt-1">
-                    <a
-                      :href="selectedEvent.source_url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4"
-                    >
-                      <span>公式ニュースを開く</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </div>
-              </template>
 
-              <p v-else class="text-xs sm:text-sm text-slate-400 py-4">
-                タイムラインのイベントをクリックすると詳細が表示されます。
-              </p>
-            </section>
-          </template>
+                <!-- カテゴリセクション＋横バー行 -->
+                <div v-if="timelineGroups.length > 0">
+                  <template
+                    v-for="group in timelineGroups"
+                    :key="group.category"
+                  >
+                    <!-- トグル折りたたみ可能なセクション見出し -->
+                    <button
+                      type="button"
+                      @click="toggleCategoryCollapse(group.category)"
+                      :aria-expanded="!isCategoryCollapsed(group.category)"
+                      class="w-full px-3 py-1.5 bg-gradient-to-r from-slate-800 via-slate-800/95 to-slate-900 hover:from-slate-700/90 hover:to-slate-800/90 border-y border-slate-700 flex items-center justify-between text-left transition cursor-pointer"
+                    >
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="text-[11px] text-slate-300 w-3 inline-block text-center"
+                          aria-hidden="true"
+                        >
+                          {{ isCategoryCollapsed(group.category) ? "▶" : "▼" }}
+                        </span>
+                        <span
+                          :class="[
+                            'w-2.5 h-2.5 rounded-full shrink-0',
+                            getCategoryMeta(group.category).dotClass,
+                          ]"
+                        ></span>
+                        <span
+                          class="text-xs sm:text-sm font-bold text-slate-100 tracking-wide"
+                        >
+                          {{ group.label }}
+                        </span>
+                      </div>
+                      <span class="text-[11px] text-slate-400">
+                        {{ group.rows.length }}件
+                      </span>
+                    </button>
+
+                    <!-- 各イベント行 -->
+                    <div
+                      v-show="!isCategoryCollapsed(group.category)"
+                      v-for="row in group.rows"
+                      :key="row.event.id"
+                      class="grid border-b border-slate-800/90 hover:bg-slate-900/50 transition"
+                      :style="{
+                        gridTemplateColumns: `168px repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                      }"
+                    >
+                      <!-- 左端：取得してきた title（バッジなし・はみ出しは ...） -->
+                      <button
+                        type="button"
+                        @click="toggleEventDetail(row.event)"
+                        :class="[
+                          'px-2.5 py-1.5 border-r border-slate-800 flex items-center text-left text-xs font-medium transition cursor-pointer min-w-0',
+                          selectedEvent?.id === row.event.id
+                            ? 'bg-slate-800 text-amber-200'
+                            : 'bg-slate-900/90 text-slate-200 hover:bg-slate-800/80',
+                        ]"
+                        :title="row.event.title"
+                      >
+                        <span class="truncate block w-full"
+                          >{{ row.event.title }}</span
+                        >
+                      </button>
+
+                      <!-- 右側：期間バー描画トラック -->
+                      <div
+                        class="relative grid items-center py-1 px-0.5 min-h-[38px]"
+                        :style="{
+                          gridColumn: `2 / span ${timelineColumns.length}`,
+                          gridTemplateColumns: `repeat(${timelineColumns.length}, minmax(0, 1fr))`,
+                        }"
+                      >
+                        <!-- 背景グリッド線（各日セル） -->
+                        <div
+                          v-for="(col, idx) in timelineColumns"
+                          :key="col.dateKey"
+                          :style="{ gridColumn: `${idx + 1} / span 1` }"
+                          :class="[
+                            'h-full min-h-[30px] border-r last:border-r-0 border-slate-800/80',
+                            col.isToday ? 'bg-amber-400/10' : '',
+                          ]"
+                        ></div>
+
+                        <!-- 期間バー本体 -->
+                        <button
+                          type="button"
+                          @click.stop="toggleEventDetail(row.event)"
+                          :style="{
+                            gridColumn: `${row.segment.startCol + 1} / span ${
+                              row.segment.endCol - row.segment.startCol + 1
+                            }`,
+                          }"
+                          :class="[
+                            'relative z-10 h-7 px-2.5 flex items-center justify-between gap-2 border text-left text-xs font-semibold shadow transition cursor-pointer overflow-hidden',
+                            row.segment.startsBefore && row.segment.endsAfter
+                              ? 'rounded-none'
+                              : row.segment.startsBefore
+                                ? 'rounded-r-md rounded-l-none'
+                                : row.segment.endsAfter
+                                  ? 'rounded-l-md rounded-r-none'
+                                  : 'rounded-md',
+                            getCategoryBarClass(
+                              row.event.category,
+                              selectedEvent?.id === row.event.id,
+                            ),
+                          ]"
+                          :title="`${row.event.title} (${formatPeriodLabel(row.event.start_at, row.event.end_at)})`"
+                        >
+                          <span class="truncate">
+                            <span
+                              v-if="row.segment.startsBefore"
+                              class="mr-1 opacity-80"
+                              >◀</span
+                            >
+                            {{ row.event.title }}
+                            <span
+                              v-if="row.segment.endsAfter"
+                              class="ml-1 opacity-80"
+                              >▶</span
+                            >
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <div
+                  v-else
+                  class="p-8 text-center text-xs sm:text-sm text-slate-400"
+                >
+                  この表示期間・カテゴリに該当するイベントはありません。
+                </div>
+              </div>
+            </div>
+          </section>
         </template>
       </main>
 
       <footer></footer>
+
+      <!-- イベント詳細（イベント選択時のみウィンドウ下端に固定表示） -->
+      <div
+        v-if="selectedEvent"
+        class="fixed inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 pointer-events-none"
+      >
+        <div
+          class="max-w-4xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur border border-slate-600/90 rounded-t-xl sm:rounded-xl p-4 shadow-2xl space-y-2"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span
+                  :class="[
+                    'inline-block text-[11px] px-2 py-0.5 rounded border font-medium',
+                    getCategoryMeta(selectedEvent.category).badgeClass,
+                  ]"
+                >
+                  {{ getCategoryMeta(selectedEvent.category).label }}
+                </span>
+                <span class="text-xs text-slate-300">
+                  {{ formatPeriodLabel(selectedEvent.start_at,
+                  selectedEvent.end_at) }}
+                </span>
+              </div>
+              <h3
+                class="text-sm sm:text-base font-bold text-amber-200 leading-snug"
+              >
+                {{ selectedEvent.title }}
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              @click="closeEventDetail"
+              aria-label="詳細を閉じる"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200 shrink-0 transition cursor-pointer"
+            >
+              閉じる ✕
+            </button>
+          </div>
+
+          <div
+            v-if="selectedEvent.note"
+            class="bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 space-y-0.5"
+          >
+            <p class="text-[11px] font-semibold text-slate-400">メモ</p>
+            <p
+              class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed"
+            >
+              {{ selectedEvent.note }}
+            </p>
+          </div>
+
+          <div v-if="selectedEvent.source_url" class="pt-0.5">
+            <a
+              :href="selectedEvent.source_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4"
+            >
+              <span>公式ニュースを開く</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
       <script type="module" src="../src/common.ts"></script>
       <script type="module" src="../src/components/tool-header.ts"></script>
       <script type="module" src="./ts/app.ts"></script>

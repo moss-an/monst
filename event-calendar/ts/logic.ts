@@ -90,19 +90,15 @@ export function addMonthsToDateKey(
   return `${y}-${m}-${d}`;
 }
 
-export function getStartOfWeekDateKey(dateKey: string): string {
-  const utcDate = dateKeyToUtcMidnight(dateKey);
-  const dow = utcDate.getUTCDay(); // 0=Sun
-  return addDaysToDateKey(dateKey, -dow);
-}
-
-export function buildWeekDays(
+/**
+ * 週表示：指定日（デフォルトは今日）を先頭（0列目）とした7日間を生成
+ */
+export function buildWeekDaysFromAnchor(
   anchorDateKey: string,
   todayKey: string,
 ): DayCell[] {
-  const startKey = getStartOfWeekDateKey(anchorDateKey);
   return Array.from({ length: 7 }, (_, idx) => {
-    const key = addDaysToDateKey(startKey, idx);
+    const key = addDaysToDateKey(anchorDateKey, idx);
     const utcDate = dateKeyToUtcMidnight(key);
     return {
       dateKey: key,
@@ -115,25 +111,25 @@ export function buildWeekDays(
   });
 }
 
-export function buildMonthDays(
+/**
+ * 月表示：指定日（デフォルトは今日）を先頭（0列目）とした1ヶ月分（その月の日数分）を生成
+ */
+export function buildMonthDaysFromAnchor(
   anchorDateKey: string,
   todayKey: string,
 ): DayCell[] {
   const anchor = dateKeyToUtcMidnight(anchorDateKey);
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
-  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 
-  return Array.from({ length: lastDay }, (_, idx) => {
-    const dayNum = idx + 1;
-    const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(
-      dayNum,
-    ).padStart(2, "0")}`;
+  return Array.from({ length: daysInMonth }, (_, idx) => {
+    const key = addDaysToDateKey(anchorDateKey, idx);
     const utcDate = dateKeyToUtcMidnight(key);
     return {
       dateKey: key,
       date: utcDate,
-      dayOfMonth: dayNum,
+      dayOfMonth: utcDate.getUTCDate(),
       weekdayIndex: utcDate.getUTCDay(),
       isToday: key === todayKey,
       isCurrentMonth: true,
