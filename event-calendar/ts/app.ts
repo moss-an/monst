@@ -17,13 +17,15 @@ import {
 import {
   addDaysToDateKey,
   addMonthsToDateKey,
-  buildMonthGridDays,
+  buildEventSegmentForColumns,
+  buildMonthDays,
   buildWeekDays,
   formatJstDateTime,
   formatPeriodLabel,
   isEventActiveOnDateKey,
   toJstDateKey,
   type CalendarEventItem,
+  type TimelineCategoryGroup,
 } from "./logic";
 
 interface EventsApiResponse {
@@ -31,6 +33,14 @@ interface EventsApiResponse {
   timezone?: unknown;
   events?: unknown;
 }
+
+const ORDERED_CATEGORIES: readonly EventCategory[] = [
+  "gacha",
+  "quest",
+  "campaign",
+  "character",
+  "other",
+];
 
 function isCalendarEventItem(item: unknown): item is CalendarEventItem {
   if (!item || typeof item !== "object") return false;
@@ -62,29 +72,33 @@ createApp({
     const isLoading = ref<boolean>(isDynamicFeaturesEnabled);
     const errorMessage = ref<string>("");
 
+    const yearLabel = computed(() => {
+      const [yStr] = anchorDateKey.value.split("-");
+      return `${Number(yStr)}`;
+    });
+
     const headingLabel = computed(() => {
       const [yStr, mStr] = anchorDateKey.value.split("-");
       const year = Number(yStr);
       const month = Number(mStr);
       if (viewMode.value === "month") {
-        return `${year}年${month}月`;
+        return `${year}年 ${month}月`;
       }
       const week = buildWeekDays(anchorDateKey.value, todayKey.value);
       const first = week[0];
       const last = week[week.length - 1];
-      if (!first || !last) return `${year}年${month}月`;
+      if (!first || !last) return `${year}年 ${month}月`;
       const [, fm, fd] = first.dateKey.split("-").map(Number);
       const [, lm, ld] = last.dateKey.split("-").map(Number);
-      return `${year}年 ${fm}/${fd} 〜 ${lm}/${ld}`;
+      return `${month}月（${fm}/${fd} 〜 ${lm}/${ld}）`;
     });
 
-    const weekDays = computed(() =>
-      buildWeekDays(anchorDateKey.value, todayKey.value),
-    );
-
-    const monthDays = computed(() =>
-      buildMonthGridDays(anchorDateKey.value, todayKey.value),
-    );
+    const timelineColumns = computed(() => {
+      if (viewMode.value === "week") {
+        return buildWeekDays(anchorDateKey.value, todayKey.value);
+      }
+      return buildMonthDays(anchorDateKey.value, todayKey.value);
+    });
 
     const filteredEvents = computed(() => {
       if (selectedCategory.value === "all") return events.value;
@@ -93,10 +107,36 @@ createApp({
       );
     });
 
-    const selectedDateEvents = computed(() => {
-      return filteredEvents.value.filter((ev) =>
-        isEventActiveOnDateKey(ev, selectedDateKey.value),
-      );
+    const timelineGroups = computed<TimelineCategoryGroup[]>(() => {
+      const cols = timelineColumns.value;
+      const categoriesToShow: EventCategory[] =
+        selectedCategory.value === "all"
+          ? [...ORDERED_CATEGORIES]
+          : [selectedCategory.value];
+
+      return categoriesToShow
+        .map((cat) => {
+          const meta = CATEGORY_LABEL_MAP[cat] ?? CATEGORY_LABEL_MAP.other;
+          const rows = filteredEvents.value
+            .filter((ev) => ev.category === cat)
+            .map((ev) => {
+              const segment = buildEventSegmentForColumns(ev, cols);
+              return segment ? { event: ev, segment } : null;
+            })
+            .filter((item): item is NonNullable<typeof item> => item !== null)
+            .sort(
+              (a, b) =>
+                (Date.parse(a.event.start_at) || 0) -
+                (Date.parse(b.event.start_at) || 0),
+            );
+
+          return {
+            category: cat,
+            label: meta.label,
+            rows,
+          };
+        })
+        .filter((group) => group.rows.length > 0);
     });
 
     const updatedLabel = computed(() => {
@@ -104,19 +144,35 @@ createApp({
       return `最終更新: ${formatJstDateTime(generatedAt.value)} (JST)`;
     });
 
-    function eventsForDay(dateKey: string): CalendarEventItem[] {
-      return filteredEvents.value.filter((ev) =>
-        isEventActiveOnDateKey(ev, dateKey),
-      );
-    }
-
     function getCategoryMeta(category: EventCategory) {
       return CATEGORY_LABEL_MAP[category] ?? CATEGORY_LABEL_MAP.other;
     }
 
+    function getCategoryBarClass(
+      category: EventCategory,
+      isSelected: boolean,
+    ): string {
+      const baseMap: Record<EventCategory, string> = {
+        gacha:
+          "bg-gradient-to-r from-amber-700/85 via-orange-700/80 to-amber-800/85 border-amber-400/60 text-amber-50 hover:from-amber-600/90 hover:to-orange-700/90",
+        quest:
+          "bg-gradient-to-r from-sky-700/85 via-blue-700/80 to-sky-800/85 border-sky-400/60 text-sky-50 hover:from-sky-600/90 hover:to-blue-700/90",
+        campaign:
+          "bg-gradient-to-r from-emerald-700/85 via-teal-700/80 to-emerald-800/85 border-emerald-400/60 text-emerald-50 hover:from-emerald-600/90 hover:to-teal-700/90",
+        character:
+          "bg-gradient-to-r from-indigo-700/85 via-violet-700/80 to-indigo-800/85 border-indigo-400/60 text-indigo-50 hover:from-indigo-600/90 hover:to-violet-700/90",
+        other:
+          "bg-gradient-to-r from-slate-700/85 via-zinc-700/80 to-slate-800/85 border-slate-400/60 text-slate-100 hover:from-slate-600/90 hover:to-zinc-700/90",
+      };
+      const cls = baseMap[category] ?? baseMap.other;
+      return isSelected ? `${cls} ring-2 ring-amber-300 border-amber-200` : cls;
+    }
+
     function selectDay(dateKey: string): void {
       selectedDateKey.value = dateKey;
-      const dayList = eventsForDay(dateKey);
+      const dayList = filteredEvents.value.filter((ev) =>
+        isEventActiveOnDateKey(ev, dateKey),
+      );
       if (
         selectedEvent.value &&
         !dayList.some((item) => item.id === selectedEvent.value?.id)
@@ -208,6 +264,7 @@ createApp({
       isDynamicFeaturesEnabled,
       categoryFilters: CATEGORY_FILTERS,
       weekdayLabels: WEEKDAY_LABELS,
+      yearLabel,
       todayKey,
       anchorDateKey,
       selectedDateKey,
@@ -215,15 +272,14 @@ createApp({
       viewMode,
       selectedCategory,
       headingLabel,
-      weekDays,
-      monthDays,
+      timelineColumns,
+      timelineGroups,
       filteredEvents,
-      selectedDateEvents,
       updatedLabel,
       isLoading,
       errorMessage,
-      eventsForDay,
       getCategoryMeta,
+      getCategoryBarClass,
       selectDay,
       openEventDetail,
       goPrev,

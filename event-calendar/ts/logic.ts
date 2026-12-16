@@ -24,6 +24,24 @@ export interface DayCell {
   isCurrentMonth: boolean;
 }
 
+export interface TimelineBarSegment {
+  startCol: number; // 0-based inclusive
+  endCol: number; // 0-based inclusive
+  startsBefore: boolean;
+  endsAfter: boolean;
+}
+
+export interface TimelineEventRow {
+  event: CalendarEventItem;
+  segment: TimelineBarSegment;
+}
+
+export interface TimelineCategoryGroup {
+  category: EventCategory;
+  label: string;
+  rows: TimelineEventRow[];
+}
+
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -97,40 +115,76 @@ export function buildWeekDays(
   });
 }
 
-export function buildMonthGridDays(
+export function buildMonthDays(
   anchorDateKey: string,
   todayKey: string,
 ): DayCell[] {
   const anchor = dateKeyToUtcMidnight(anchorDateKey);
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 
-  const firstOfMonthKey = `${year}-${String(month + 1).padStart(2, "0")}-01`;
-  const gridStartKey = getStartOfWeekDateKey(firstOfMonthKey);
-
-  const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const lastOfMonthKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(
-    lastDayOfMonth,
-  ).padStart(2, "0")}`;
-  const lastDow = dateKeyToUtcMidnight(lastOfMonthKey).getUTCDay();
-  const gridEndKey = addDaysToDateKey(lastOfMonthKey, 6 - lastDow);
-
-  const days: DayCell[] = [];
-  let cursor = gridStartKey;
-  while (cursor <= gridEndKey) {
-    const utcDate = dateKeyToUtcMidnight(cursor);
-    days.push({
-      dateKey: cursor,
+  return Array.from({ length: lastDay }, (_, idx) => {
+    const dayNum = idx + 1;
+    const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(
+      dayNum,
+    ).padStart(2, "0")}`;
+    const utcDate = dateKeyToUtcMidnight(key);
+    return {
+      dateKey: key,
       date: utcDate,
-      dayOfMonth: utcDate.getUTCDate(),
+      dayOfMonth: dayNum,
       weekdayIndex: utcDate.getUTCDay(),
-      isToday: cursor === todayKey,
-      isCurrentMonth:
-        utcDate.getUTCFullYear() === year && utcDate.getUTCMonth() === month,
-    });
-    cursor = addDaysToDateKey(cursor, 1);
+      isToday: key === todayKey,
+      isCurrentMonth: true,
+    };
+  });
+}
+
+export function buildEventSegmentForColumns(
+  ev: CalendarEventItem,
+  columns: DayCell[],
+): TimelineBarSegment | null {
+  if (columns.length === 0) return null;
+
+  const startKey = toJstDateKey(ev.start_at);
+  const endKey = toJstDateKey(ev.end_at || ev.start_at);
+  if (!startKey) return null;
+  const effectiveEndKey = endKey || startKey;
+
+  const firstColKey = columns[0].dateKey;
+  const lastColKey = columns[columns.length - 1].dateKey;
+
+  if (effectiveEndKey < firstColKey || startKey > lastColKey) {
+    return null;
   }
-  return days;
+
+  let startCol = -1;
+  let endCol = -1;
+
+  for (let i = 0; i < columns.length; i++) {
+    const colKey = columns[i].dateKey;
+    if (startKey <= colKey && colKey <= effectiveEndKey) {
+      if (startCol === -1) startCol = i;
+      endCol = i;
+    }
+  }
+
+  if (startCol === -1) {
+    if (startKey < firstColKey && effectiveEndKey >= firstColKey) {
+      startCol = 0;
+      endCol = columns.length - 1;
+    } else {
+      return null;
+    }
+  }
+
+  return {
+    startCol,
+    endCol,
+    startsBefore: startKey < firstColKey,
+    endsAfter: effectiveEndKey > lastColKey,
+  };
 }
 
 export function isEventActiveOnDateKey(
