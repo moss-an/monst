@@ -166,9 +166,9 @@
           <!-- 横型スケジュールタイムライン -->
           <section
             v-else
-            class="bg-slate-950 border-2 border-slate-700 rounded-xl overflow-visible shadow-2xl"
+            class="bg-slate-950 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl"
           >
-            <div ref="timelineScrollRef" class="overflow-x-auto rounded-[10px]">
+            <div ref="timelineScrollRef" class="overflow-x-auto">
               <!-- スマホは左ラベルを最小幅（76px）にして日付列を広く確保、PCは160px -->
               <div
                 :class="[
@@ -195,13 +195,13 @@
 
                 <!-- 日付・曜日ヘッダー行 -->
                 <div
-                  class="sticky top-0 z-20 grid border-b-2 border-slate-600 bg-slate-900"
+                  class="grid border-b-2 border-slate-600 bg-slate-900/95"
                   :style="{
                     gridTemplateColumns: `var(--label-col-w, 76px) repeat(${timelineColumns.length}, minmax(0, 1fr))`,
                   }"
                 >
                   <div
-                    class="sticky top-0 left-0 z-30 bg-slate-900 px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center truncate"
+                    class="sticky left-0 z-20 bg-slate-900 px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-slate-400 border-r border-slate-700 flex items-center justify-center truncate"
                   >
                     イベント
                   </div>
