@@ -49,6 +49,22 @@ function parseDateParam(raw: string | null): number | null {
   return Number.isNaN(ms) ? null : ms;
 }
 
+function parseSortableTime(value: string | undefined): number {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return Number.POSITIVE_INFINITY;
+  const ms = Date.parse(trimmed);
+  return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
+}
+
+function compareEventsByEndThenStart(
+  a: Pick<CalendarEvent, "start_at" | "end_at">,
+  b: Pick<CalendarEvent, "start_at" | "end_at">,
+): number {
+  const endDiff = parseSortableTime(a.end_at) - parseSortableTime(b.end_at);
+  if (endDiff !== 0) return endDiff;
+  return parseSortableTime(a.start_at) - parseSortableTime(b.start_at);
+}
+
 function sanitizeEvent(raw: unknown): CalendarEvent | null {
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
@@ -164,9 +180,7 @@ export async function handleEventsRequest(
 
         return true;
       })
-      .sort(
-        (a, b) => (Date.parse(a.start_at) || 0) - (Date.parse(b.start_at) || 0),
-      );
+      .sort(compareEventsByEndThenStart);
 
     return Response.json(
       {

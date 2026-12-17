@@ -50,6 +50,22 @@ function isCalendarEventItem(item: unknown): item is CalendarEventItem {
   );
 }
 
+function parseSortableTime(value: string | undefined): number {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return Number.POSITIVE_INFINITY;
+  const ms = Date.parse(trimmed);
+  return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
+}
+
+function compareEventsByEndThenStart(
+  a: Pick<CalendarEventItem, "start_at" | "end_at">,
+  b: Pick<CalendarEventItem, "start_at" | "end_at">,
+): number {
+  const endDiff = parseSortableTime(a.end_at) - parseSortableTime(b.end_at);
+  if (endDiff !== 0) return endDiff;
+  return parseSortableTime(a.start_at) - parseSortableTime(b.start_at);
+}
+
 createApp({
   setup() {
     const isDynamicFeaturesEnabled =
@@ -141,11 +157,7 @@ createApp({
               return segment ? { event: ev, segment } : null;
             })
             .filter((item): item is NonNullable<typeof item> => item !== null)
-            .sort(
-              (a, b) =>
-                (Date.parse(a.event.start_at) || 0) -
-                (Date.parse(b.event.start_at) || 0),
-            );
+            .sort((a, b) => compareEventsByEndThenStart(a.event, b.event));
 
           return {
             category: cat,
