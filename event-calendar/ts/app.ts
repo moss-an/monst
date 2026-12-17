@@ -62,7 +62,7 @@ createApp({
     const anchorDateKey = ref<string>(toJstDateKey(new Date()));
     const viewMode = ref<CalendarViewMode>("week");
 
-    // 「すべて」は廃止し、各カテゴリのON/OFFを個別に管理（初期状態はすべてON）
+    // 各カテゴリのON/OFFを個別に管理（初期状態はすべてON）
     const enabledCategories = ref<Record<EventCategory, boolean>>({
       quest: true,
       campaign: true,
@@ -140,12 +140,7 @@ createApp({
               const segment = buildEventSegmentForColumns(ev, cols);
               return segment ? { event: ev, segment } : null;
             })
-            .filter((item): item is NonNullable<typeof item> => item !== null)
-            .sort(
-              (a, b) =>
-                (Date.parse(a.event.start_at) || 0) -
-                (Date.parse(b.event.start_at) || 0),
-            );
+            .filter((item): item is NonNullable<typeof item> => item !== null);
 
           return {
             category: cat,
