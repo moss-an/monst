@@ -50,22 +50,6 @@ function isCalendarEventItem(item: unknown): item is CalendarEventItem {
   );
 }
 
-function parseSortableTime(value: string | undefined): number {
-  const trimmed = (value ?? "").trim();
-  if (!trimmed) return Number.POSITIVE_INFINITY;
-  const ms = Date.parse(trimmed);
-  return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
-}
-
-function compareEventsByEndThenStart(
-  a: Pick<CalendarEventItem, "start_at" | "end_at">,
-  b: Pick<CalendarEventItem, "start_at" | "end_at">,
-): number {
-  const endDiff = parseSortableTime(a.end_at) - parseSortableTime(b.end_at);
-  if (endDiff !== 0) return endDiff;
-  return parseSortableTime(a.start_at) - parseSortableTime(b.start_at);
-}
-
 createApp({
   setup() {
     const isDynamicFeaturesEnabled =
@@ -78,7 +62,7 @@ createApp({
     const anchorDateKey = ref<string>(toJstDateKey(new Date()));
     const viewMode = ref<CalendarViewMode>("week");
 
-    // 「すべて」は廃止し、各カテゴリのON/OFFを個別に管理（初期状態はすべてON）
+    // 各カテゴリのON/OFFを個別に管理（初期状態はすべてON）
     const enabledCategories = ref<Record<EventCategory, boolean>>({
       quest: true,
       campaign: true,
@@ -156,8 +140,7 @@ createApp({
               const segment = buildEventSegmentForColumns(ev, cols);
               return segment ? { event: ev, segment } : null;
             })
-            .filter((item): item is NonNullable<typeof item> => item !== null)
-            .sort((a, b) => compareEventsByEndThenStart(a.event, b.event));
+            .filter((item): item is NonNullable<typeof item> => item !== null);
 
           return {
             category: cat,
