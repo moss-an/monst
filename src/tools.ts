@@ -14,7 +14,7 @@ export const TOOLS: ToolItem[] = [
     name: "イベントカレンダー",
     path: "event-calendar/",
     description:
-      "開催中・開催予定のクエストやキャンペーン、ガチャなどのスケジュールを確認できます。",
+      "クエストやガチャなどのスケジュールをカレンダー形式で確認できます。",
   },
   {
     name: "ランク上げ計算",

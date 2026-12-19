@@ -42,7 +42,7 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     path: "event-calendar/",
     title: "モンスト イベントカレンダー",
     description:
-      "モンスターストライクの開催中・開催予定イベントを週表示・月表示で確認できるカレンダーです。クエスト・キャンペーン・ガチャなどの期間をチェックできます。",
+      "モンスターストライクの開催イベントを確認できるカレンダーです。クエスト・キャンペーン・ガチャなどの期間をチェックできます。",
     extraHeadTags: [],
   },
   "rank-calc": {
