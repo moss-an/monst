@@ -172,12 +172,12 @@ function initHamburgerMenu(): void {
     <!-- 外側クリックで閉じるための透明バックドロップ -->
     <div
       id="hamburger-backdrop"
-      class="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-200"
+      class="fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-200"
       aria-hidden="true"
     ></div>
 
     <!-- ハンバーガーボタン＆展開メニュー -->
-    <div class="fixed top-3 left-3 z-[60]">
+    <div class="fixed top-3 left-3 z-[70]">
       <button
         id="hamburger-btn"
         type="button"
