@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <link rel="stylesheet" href="./src/input.css" />
+  </head>
+  <body>
+    <main class="max-w-4xl mx-auto px-4 py-12 w-full flex-grow">
+      <!-- ヘッダー -->
+      <header class="w-full text-center px-12 sm:px-14">
+        <h1
+          class="mx-auto max-w-4xl break-keep text-2xl leading-snug font-bold text-amber-300"
+        >
+          モンスト 便利ツール集
+        </h1>
+        <p
+          class="mx-auto max-w-2xl text-center text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed"
+        >
+          モンスターストライクをより楽しむための便利ツール集です。<br />
+          ランク上げや編成考察など、日々のプレイのお供にどうぞ。
+        </p>
+      </header>
+
+      <!-- ツール一覧 -->
+      <div class="space-y-4 mt-8" id="tool-list-container">
+        <!-- src/index-renderer.ts によって src/tools.ts からリンクが自動生成される -->
+      </div>
+    </main>
+
+    <footer class="mt-auto"></footer>
+    <script type="module" src="./src/common.ts"></script>
+    <script type="module" src="./src/index-renderer.ts"></script>
+  </body>
+</html>

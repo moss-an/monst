@@ -1,0 +1,27 @@
+{
+  "name": "monst",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-30",
+  "vars": {
+    "ENABLE_DYNAMIC_FEATURES": "true",
+    "EVENTS_KV_KEY": "monst_calendar_events"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "monst_db",
+      "database_name": "monst-db",
+      "database_id": "ebb9c504-1d99-4a65-ae91-f71cf973d597"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "EVENTS_KV",
+      "id": "b639c8b3b1df4fbea8268def6c7768f1"
+    }
+  ]
+}
