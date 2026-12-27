@@ -45,6 +45,20 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
       "モンスターストライクの開催イベントを確認できるカレンダーです。クエスト・キャンペーン・ガチャなどの期間をチェックできます。",
     extraHeadTags: [],
   },
+  "shot-skill-search": {
+    path: "shot-skill-search/",
+    title: "モンスト ショットスキル検索",
+    description:
+      "モンスターストライクのショットスキル検索ツールです。ショットスキル内容やモンスター名から、対象を検索できます。",
+    extraHeadTags: [],
+  },
+  "assist-skill-search": {
+    path: "assist-skill-search/",
+    title: "モンスト アシストスキル検索",
+    description:
+      "モンスターストライクのアシストスキル検索ツールです。アシストスキル内容やモンスター名から、対象を検索できます。",
+    extraHeadTags: [],
+  },
   "rank-calc": {
     path: "rank-calc/",
     title: "モンスト ランク上げ計算",
@@ -64,20 +78,6 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     title: "モンスト ステータス計算",
     description:
       "モンスターストライクにおけるモンスターのステータス（HP・攻撃力・スピード）シミュレーターです。ステータスの許容範囲・モンスポット・実の種類や等級などの条件指定から、それを満たすわくわくの実の組み合わせパターンを一覧で検索できます。",
-    extraHeadTags: [],
-  },
-  "shot-skill-search": {
-    path: "shot-skill-search/",
-    title: "モンスト ショットスキル検索",
-    description:
-      "モンスターストライクのショットスキル検索ツールです。ショットスキル内容やモンスター名から、対象を検索できます。",
-    extraHeadTags: [],
-  },
-  "assist-skill-search": {
-    path: "assist-skill-search/",
-    title: "モンスト アシストスキル検索",
-    description:
-      "モンスターストライクのアシストスキル検索ツールです。アシストスキル内容やモンスター名から、対象を検索できます。",
     extraHeadTags: [],
   },
 };
