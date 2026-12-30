@@ -41,13 +41,13 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
   privacy: {
     path: "privacy/",
     title: "プライバシーポリシー",
-    description: "モンスト 便利ツール集のプライバシーポリシーです。",
+    description: "「モンスト 便利ツール集」のプライバシーポリシーです。",
     extraHeadTags: [],
   },
   terms: {
     path: "terms/",
     title: "利用規約",
-    description: "モンスト 便利ツール集の利用規約です。",
+    description: "「モンスト 便利ツール集」の利用規約です。",
     extraHeadTags: [],
   },
   "event-calendar": {
