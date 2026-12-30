@@ -7,7 +7,7 @@
 const LEGAL_SLUGS = new Set(["privacy", "terms"]);
 
 function initFooter(): void {
-  const footer = document.querySelector("footer") as HTMLElement | null;
+  const footer = document.querySelector("footer");
   if (!footer) return;
 
   footer.className =
@@ -70,7 +70,7 @@ function initFooter(): void {
     </p>
   `;
 
-  if (isRoot) {
+  if (isRoot || isLegalPage) {
     if (!footer.innerHTML.trim()) {
       footer.innerHTML = `
         ${licenseHtml}
@@ -82,19 +82,6 @@ function initFooter(): void {
         ${disclaimerHtml}
       `;
     }
-    return;
-  }
-
-  if (isLegalPage) {
-    footer.innerHTML = `
-      ${licenseHtml}
-      <p class="flex items-center justify-center gap-1 flex-wrap">
-        ${privacyLinkHtml}
-        <span aria-hidden="true">/</span>
-        ${termsLinkHtml}
-      </p>
-      ${disclaimerHtml}
-    `;
     return;
   }
 
