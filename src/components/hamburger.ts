@@ -92,7 +92,7 @@ function generateMenuItems(): MenuItem[] {
   return items;
 }
 
-function getCurrentRootPrefix(): string {
+function getNormalizedSiteSegments(): string[] {
   let segments = getPathSegments(window.location.pathname);
   if (segments[segments.length - 1] === "index.html") {
     segments = segments.slice(0, -1);
@@ -103,16 +103,21 @@ function getCurrentRootPrefix(): string {
     segments = segments.slice(1);
   }
 
-  if (segments.length === 0) return "./";
-  return "../".repeat(segments.length);
+  return segments;
+}
+
+function getCurrentRootPrefix(siteSegments: string[]): string {
+  if (siteSegments.length === 0) return "./";
+  return "../".repeat(siteSegments.length);
 }
 
 function initHamburgerMenu(): void {
   if (document.getElementById("common-hamburger-container")) return;
 
   const currentSegments = getPathSegments(window.location.pathname);
+  const siteSegments = getNormalizedSiteSegments();
   const menuItems = generateMenuItems();
-  const rootPrefix = getCurrentRootPrefix();
+  const rootPrefix = getCurrentRootPrefix(siteSegments);
 
   const navLinksHtml = menuItems
     .map((item) => {
@@ -122,13 +127,7 @@ function initHamburgerMenu(): void {
 
       const isCurrent =
         targetSegments.length === 0
-          ? !menuItems.some((m) => {
-              const mSegments = getPathSegments(m.pathFromRoot);
-              return (
-                mSegments.length > 0 &&
-                findMatchedStartIndex(currentSegments, mSegments) !== -1
-              );
-            })
+          ? siteSegments.length === 0
           : findMatchedStartIndex(currentSegments, targetSegments) !== -1;
 
       const activeClass = isCurrent
