@@ -94,7 +94,7 @@ function initFooter(): void {
         href="https://github.com/moss-an/monst/issues/new?labels=${encodedLabels}"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-slate-400 hover:text-slate-200 hover:underline transition inline-flex items-center gap-1"
+        class="text-slate-400 hover:text-slate-200 underline underline-offset-2 transition inline-flex items-center gap-1"
       >
         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
           <path
