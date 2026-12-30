@@ -38,6 +38,18 @@ export const pagesHeadConfig: Record<string, PageHeadConfig> = {
     // このページ固有で <head> に追加したいタグがあればここに記述（{prefix} 使用可）
     extraHeadTags: [],
   },
+  privacy: {
+    path: "privacy/",
+    title: "プライバシーポリシー",
+    description: "「モンスト 便利ツール集」のプライバシーポリシーです。",
+    extraHeadTags: [],
+  },
+  terms: {
+    path: "terms/",
+    title: "利用規約",
+    description: "「モンスト 便利ツール集」の利用規約です。",
+    extraHeadTags: [],
+  },
   "event-calendar": {
     path: "event-calendar/",
     title: "モンスト イベントカレンダー",

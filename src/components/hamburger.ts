@@ -92,35 +92,32 @@ function generateMenuItems(): MenuItem[] {
   return items;
 }
 
-function getCurrentRootPrefix(menuItems: MenuItem[]): string {
-  const currentSegments = getPathSegments(window.location.pathname);
-  const normalizedCurrent =
-    currentSegments[currentSegments.length - 1] === "index.html"
-      ? currentSegments.slice(0, -1)
-      : currentSegments;
-
-  const sortedItems = [...menuItems].sort((a, b) => b.depth - a.depth);
-
-  for (const item of sortedItems) {
-    if (item.depth === 0) continue;
-
-    const targetSegments = getPathSegments(item.pathFromRoot);
-    const matchedIndex = findMatchedStartIndex(currentSegments, targetSegments);
-    if (matchedIndex !== -1) {
-      const upCount = normalizedCurrent.length - matchedIndex;
-      return "../".repeat(upCount);
-    }
+function getNormalizedSiteSegments(): string[] {
+  let segments = getPathSegments(window.location.pathname);
+  if (segments[segments.length - 1] === "index.html") {
+    segments = segments.slice(0, -1);
   }
 
-  return "./";
+  // GitHub Pages のプロジェクトサイト（/<repo>/...）では先頭セグメントを除外する
+  if (window.location.hostname.endsWith("github.io") && segments.length > 0) {
+    segments = segments.slice(1);
+  }
+
+  return segments;
+}
+
+function getCurrentRootPrefix(siteSegments: string[]): string {
+  if (siteSegments.length === 0) return "./";
+  return "../".repeat(siteSegments.length);
 }
 
 function initHamburgerMenu(): void {
   if (document.getElementById("common-hamburger-container")) return;
 
   const currentSegments = getPathSegments(window.location.pathname);
+  const siteSegments = getNormalizedSiteSegments();
   const menuItems = generateMenuItems();
-  const rootPrefix = getCurrentRootPrefix(menuItems);
+  const rootPrefix = getCurrentRootPrefix(siteSegments);
 
   const navLinksHtml = menuItems
     .map((item) => {
@@ -130,13 +127,7 @@ function initHamburgerMenu(): void {
 
       const isCurrent =
         targetSegments.length === 0
-          ? !menuItems.some((m) => {
-              const mSegments = getPathSegments(m.pathFromRoot);
-              return (
-                mSegments.length > 0 &&
-                findMatchedStartIndex(currentSegments, mSegments) !== -1
-              );
-            })
+          ? siteSegments.length === 0
           : findMatchedStartIndex(currentSegments, targetSegments) !== -1;
 
       const activeClass = isCurrent
