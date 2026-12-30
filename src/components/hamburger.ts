@@ -92,27 +92,19 @@ function generateMenuItems(): MenuItem[] {
   return items;
 }
 
-function getCurrentRootPrefix(menuItems: MenuItem[]): string {
-  const currentSegments = getPathSegments(window.location.pathname);
-  const normalizedCurrent =
-    currentSegments[currentSegments.length - 1] === "index.html"
-      ? currentSegments.slice(0, -1)
-      : currentSegments;
-
-  const sortedItems = [...menuItems].sort((a, b) => b.depth - a.depth);
-
-  for (const item of sortedItems) {
-    if (item.depth === 0) continue;
-
-    const targetSegments = getPathSegments(item.pathFromRoot);
-    const matchedIndex = findMatchedStartIndex(currentSegments, targetSegments);
-    if (matchedIndex !== -1) {
-      const upCount = normalizedCurrent.length - matchedIndex;
-      return "../".repeat(upCount);
-    }
+function getCurrentRootPrefix(): string {
+  let segments = getPathSegments(window.location.pathname);
+  if (segments[segments.length - 1] === "index.html") {
+    segments = segments.slice(0, -1);
   }
 
-  return "./";
+  // GitHub Pages のプロジェクトサイト（/<repo>/...）では先頭セグメントを除外する
+  if (window.location.hostname.endsWith("github.io") && segments.length > 0) {
+    segments = segments.slice(1);
+  }
+
+  if (segments.length === 0) return "./";
+  return "../".repeat(segments.length);
 }
 
 function initHamburgerMenu(): void {
@@ -120,7 +112,7 @@ function initHamburgerMenu(): void {
 
   const currentSegments = getPathSegments(window.location.pathname);
   const menuItems = generateMenuItems();
-  const rootPrefix = getCurrentRootPrefix(menuItems);
+  const rootPrefix = getCurrentRootPrefix();
 
   const navLinksHtml = menuItems
     .map((item) => {
