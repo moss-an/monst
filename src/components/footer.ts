@@ -4,7 +4,7 @@
  */
 
 // GitHub Issue 導線を出さない案内・規約系ページ（末尾セグメントで判定）
-const LEGAL_SLUGS = new Set(["privacy", "terms"]);
+const LEGAL_SLUGS = new Set(["terms", "privacy"]);
 
 function initFooter(): void {
   const footer = document.querySelector("footer");
@@ -32,22 +32,22 @@ function initFooter(): void {
   const isLegalPage = LEGAL_SLUGS.has(currentLeaf);
 
   const basePrefix = isRoot ? "./" : "../".repeat(segments.length);
-  const privacyUrl = `${basePrefix}privacy/`;
   const termsUrl = `${basePrefix}terms/`;
-
-  const privacyLinkHtml = `
-    <a
-      href="${privacyUrl}"
-      class="hover:text-slate-300 underline underline-offset-2 transition"
-      >プライバシーポリシー</a
-    >
-  `;
+  const privacyUrl = `${basePrefix}privacy/`;
 
   const termsLinkHtml = `
     <a
       href="${termsUrl}"
       class="hover:text-slate-300 underline underline-offset-2 transition"
       >利用規約</a
+    >
+  `;
+
+  const privacyLinkHtml = `
+    <a
+      href="${privacyUrl}"
+      class="hover:text-slate-300 underline underline-offset-2 transition"
+      >プライバシーポリシー</a
     >
   `;
 
@@ -75,9 +75,9 @@ function initFooter(): void {
       footer.innerHTML = `
         ${licenseHtml}
         <p class="flex items-center justify-center gap-1 flex-wrap">
-          ${privacyLinkHtml}
-          <span aria-hidden="true">/</span>
           ${termsLinkHtml}
+          <span aria-hidden="true">/</span>
+          ${privacyLinkHtml}
         </p>
         ${disclaimerHtml}
       `;
@@ -85,7 +85,7 @@ function initFooter(): void {
     return;
   }
 
-  // 下層ツールページ：Issue報告リンク + プライバシーポリシー / 利用規約 + 免責事項
+  // 下層ツールページ
   const encodedLabels = encodeURIComponent(`via-web,${currentLeaf}`);
 
   footer.innerHTML = `
@@ -105,9 +105,9 @@ function initFooter(): void {
       </a>
     </p>
     <p class="flex items-center justify-center gap-1 flex-wrap">
-      ${privacyLinkHtml}
-      <span aria-hidden="true">/</span>
       ${termsLinkHtml}
+      <span aria-hidden="true">/</span>
+      ${privacyLinkHtml}
     </p>
     ${disclaimerHtml}
   `;
